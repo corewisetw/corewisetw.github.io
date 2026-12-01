@@ -32,7 +32,14 @@
   }
 
   *{box-sizing:border-box}
-  html{scroll-behavior:smooth}
+  html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#4a5775 transparent}
+  /* ---- scrollbar (WebKit) ---- */
+  ::-webkit-scrollbar{width:12px;height:12px}
+  ::-webkit-scrollbar-track{background:var(--bg-soft)}
+  ::-webkit-scrollbar-thumb{background:linear-gradient(var(--brand),var(--brand-2));border:3px solid var(--bg-soft);border-radius:999px;background-clip:padding-box}
+  ::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#5de0e6,#8591ff);border:3px solid var(--bg-soft);border-radius:999px;background-clip:padding-box}
+  ::-webkit-scrollbar-corner{background:var(--bg-soft)}
+  ::selection{background:rgb(57 208 216 / 32%);color:#fff}
   body{
     margin:0;
     background:var(--bg);
@@ -146,6 +153,17 @@
   .foot-col a:hover{color:var(--fg)}
   .copy{margin-top:38px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted-dim);font-size:13px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
 
+  /* ---- interaction: cursor + press feedback + click ripple ---- */
+  a,button,.pcard{cursor:pointer}
+  .btn,.nav-cta{position:relative;overflow:hidden}
+  .btn:active,.nav-cta:active{transform:translateY(1px) scale(.97)}
+  .pcard:active{transform:translateY(-3px) scale(.994)}
+  .menu-btn{transition:transform .15s var(--ease)}
+  .menu-btn:active{transform:scale(.88)}
+  .ripple{position:absolute;border-radius:50%;background:rgb(255 255 255 / 38%);transform:translate(-50%,-50%) scale(0);pointer-events:none;animation:rippleGo .55s var(--ease) forwards}
+  @keyframes rippleGo{to{transform:translate(-50%,-50%) scale(1);opacity:0}}
+  @media (prefers-reduced-motion:reduce){.ripple{display:none}}
+
   /* ---- reveal (progressive enhancement: only hides when JS is active) ---- */
   html.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
   html.js .reveal.in{opacity:1;transform:none}
@@ -156,8 +174,20 @@
     .values,.grid{grid-template-columns:1fr 1fr}
   }
   @media (max-width:640px){
-    .nav-links{display:none}
     .menu-btn{display:block}
+    .nav-links{
+      position:absolute;top:68px;left:0;right:0;
+      flex-direction:column;gap:0;align-items:stretch;
+      background:rgb(10 13 20 / 97%);backdrop-filter:blur(14px);
+      border-bottom:1px solid var(--line);
+      padding:6px 24px 18px;
+      transform:translateY(-10px);opacity:0;pointer-events:none;
+      transition:opacity .22s var(--ease),transform .22s var(--ease);
+    }
+    header.nav.open .nav-links{opacity:1;transform:none;pointer-events:auto}
+    .nav-links a{padding:15px 2px;font-size:16px;border-bottom:1px solid var(--line)}
+    .nav-links a:last-child{border-bottom:0}
+    .nav-links a.nav-cta{margin-top:14px;justify-content:center;padding:13px;border-bottom:0}
     .values,.grid{grid-template-columns:1fr}
     .hero{padding:72px 0 64px}
     .stats{gap:28px}
@@ -191,7 +221,7 @@
         <a href="#contact">聯絡</a>
         <a href="#contact" class="nav-cta">合作洽談</a>
       </nav>
-      <button class="menu-btn" aria-label="選單" onclick="document.querySelector('.nav-links').style.display = (getComputedStyle(this.previousElementSibling).display==='none'?'flex':'none')">
+      <button class="menu-btn" aria-label="選單" aria-expanded="false" onclick="const h=this.closest('header');const o=h.classList.toggle('open');this.setAttribute('aria-expanded',o)">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
     </div>
@@ -365,6 +395,35 @@
   document.querySelectorAll('.reveal').forEach((el,i)=>{
     el.style.transitionDelay = (Math.min(i,6)*55)+'ms';
     io.observe(el);
+  });
+
+  // click ripple feedback
+  const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  function ripple(e){
+    const t = e.currentTarget, r = t.getBoundingClientRect();
+    const d = Math.max(r.width, r.height) * 1.25;
+    const s = document.createElement('span');
+    s.className = 'ripple';
+    s.style.width = s.style.height = d + 'px';
+    s.style.left = (e.clientX - r.left) + 'px';
+    s.style.top = (e.clientY - r.top) + 'px';
+    t.appendChild(s);
+    s.addEventListener('animationend', () => s.remove());
+  }
+  if(!reduceMotion){
+    document.querySelectorAll('.btn,.nav-cta,.pcard').forEach(el => el.addEventListener('pointerdown', ripple));
+  }
+
+  // mobile menu: close on link tap or outside click
+  const navBar = document.querySelector('header.nav');
+  navBar.querySelectorAll('.nav-links a').forEach(a =>
+    a.addEventListener('click', () => { navBar.classList.remove('open'); navBar.querySelector('.menu-btn').setAttribute('aria-expanded','false'); })
+  );
+  document.addEventListener('click', e => {
+    if(navBar.classList.contains('open') && !navBar.contains(e.target)){
+      navBar.classList.remove('open');
+      navBar.querySelector('.menu-btn').setAttribute('aria-expanded','false');
+    }
   });
 </script>
 </body>
