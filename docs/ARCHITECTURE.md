@@ -18,6 +18,7 @@ js/
   ScrollReveal.js     class ScrollReveal
   RippleEffect.js     class RippleEffect
   MobileNav.js        class MobileNav
+  ThemeManager.js     class ThemeManager(護眼/深色切換 + 記住)
   ShareManager.js     class ShareManager(QR + 分享 + 複製)
   ProductCover.js     class ProductCover(封面 + fallback)
   PlaceholderGuard.js class PlaceholderGuard(href="#" 守門)
@@ -49,6 +50,7 @@ docs/                      DESIGN.md、ARCHITECTURE.md
 ```
 app.js(組裝)
   ├─ Toast            顯示訊息            ← 被 ShareManager / PlaceholderGuard 注入使用
+  ├─ ThemeManager     護眼/深色切換        (依賴 Toast;只改 data-theme,色碼全在 tokens.css)
   ├─ MobileNav        漢堡選單開合
   ├─ ScrollReveal     捲動進場
   ├─ RippleEffect     點擊漣漪
@@ -75,7 +77,8 @@ app.js(組裝)
 
 | 我想… | 改這裡 |
 |---|---|
-| 換主色 / 圓角 | `css/tokens.css` |
+| 換主色 / 圓角 / 護眼或深色色票 | `css/tokens.css`(兩個主題區塊各一份) |
+| 換預設主題 | `js/config.js` → `DEFAULT_THEME`(並同步 index.html `<head>` 的 inline 預設值) |
 | 換站台網址(QR/分享) | `js/config.js` → `SITE_URL` |
 | 換預設封面 | 換 `assets/cover-default.svg` |
 | 新增產品 | 複製 `index.html` 的 `.pcard`,改字;有封面圖加 `data-cover` |

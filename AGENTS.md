@@ -48,6 +48,8 @@ node pool-run.mjs checks/ui-smoke.mjs
 | H | 手機漢堡選單可展開、連結可見 | 行動版導覽 |
 | I | 每張產品卡都有封面（沒封面就是固定封面） | 封面不留白 |
 | J | 所有 mailto 都是 corewise.me@gmail.com | 聯絡資訊一致 |
+| K | 護眼/深色:文字對比 ≥ 4.5、背景層級亮度可辨（灰階） | 護眼與灰階可讀 |
+| L | 主題切換鈕：預設護眼、可切換、會記住 | 主題功能 |
 
 > standalone 版（沒有 BrowserPool 時）：在本 repo `npm i -D playwright`，另寫一支 `node` 入口
 > `import { chromium } from 'playwright'` → `const b = await chromium.launch(); const p = await b.newPage();`
@@ -71,6 +73,7 @@ node pool-run.mjs checks/ui-smoke.mjs
 - **動畫用漸進增強**：`.reveal` 只在 `html.js` 時隱藏；JS 沒載入也要能看到內容。
 - **佔位連結**用 `href="#"`，由頁尾 JS 統一攔截跳 toast，不要讓它死跳頁頂。
 - 新增產品：複製產品區 `.pcard` 卡片，改 emoji / 標題 / 說明 / `href` / 徽章；有封面圖加 `data-cover`，沒有就自動用固定封面。
+- **顏色一律用 `var(--token)`，不要寫死色碼**（否則護眼/深色切換會漏掉那一塊）；新增顏色先進 `css/tokens.css` 兩個主題，再跑自檢 K。
 - **不要寫 inline `onclick` / 內嵌 `<style>`**：行為放 `js/` class、樣式放 `css/`。
 
 ---
