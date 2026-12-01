@@ -1,0 +1,78 @@
+# AGENTS.md — 芯睿 CoreWise 官網協作守則
+
+> **給所有 AI / session 的一句話規則：改完程式碼，一定要自己開瀏覽器做 E2E / UIUX 自檢，全綠才算「完成」。不要讓使用者幫你抓跑版、死連結、按鈕不一致。**
+
+這是純靜態單頁網站（`index.html`，無建置、無相依），部署在 GitHub Pages：
+- Repo：`corewisetw/corewisetw.github.io`，推 `main` 根目錄即自動發布。
+- 線上：https://corewisetw.github.io/
+
+---
+
+## 🚦 強制工作流（每次改動都走這五步，不准跳）
+
+```
+1. 改 index.html
+2. commit（Conventional Commits，一次一事）
+3. git push origin main          ← 觸發 Pages 重建
+4. 等 Pages 建好 → 開瀏覽器跑自檢（下方）
+5. 自檢全綠才回報「完成」；有紅 → 修 → 回到第 1 步
+```
+
+**跳過第 4 步 = 交半成品。** 這份守則存在的唯一理由，就是以前常常是使用者先看到 bug。
+
+---
+
+## ✅ E2E / UIUX 自檢清單（第 4 步要全過）
+
+### 自動化（優先）：跑冒煙腳本
+```bash
+# 有常駐 BrowserPool（:9302）的環境：
+node pool-run.mjs checks/ui-smoke.mjs
+# 期望輸出： {"pass":true,"summary":"NN/NN passed", ...}
+```
+`checks/ui-smoke.mjs` 會自動驗這些（pass=false 就是要修）：
+
+| 代號 | 驗什麼 | 為何重要 |
+|---|---|---|
+| A | 無 JS 錯誤、標題正確 | 基本健康 |
+| B | 375 / 768 / 1280 三寬度**無橫向溢出** | 跑版 |
+| C | 每個 `a`/`button` **可點 + 目標有效**（錨點存在、按鈕有行為） | 死連結 / 點不到 |
+| D | `<button>` **沒有外洩瀏覽器預設樣式**（灰底 / outset 外框） | 按鈕不一致、文字看不見 |
+| E | 佔位連結 `href="#"` 點了**不跳頁頂**、有 toast 回饋 | 「每個按鈕都要可以點」 |
+| F | QR code canvas 有渲染 | 分享功能 |
+| G | 分享 / 複製 函式存在 | 分享功能 |
+| H | 手機漢堡選單可展開、連結可見 | 行動版導覽 |
+
+> standalone 版（沒有 BrowserPool 時）：在本 repo `npm i -D playwright`，另寫一支 `node` 入口
+> `import { chromium } from 'playwright'` → `const b = await chromium.launch(); const p = await b.newPage();`
+> 把 `checks/ui-smoke.mjs` 匯出的 `async (page)=>{}` 丟進去跑即可。腳本本身不綁 pool。
+
+### 人工補看（截圖）：自動化測不到的「美感 / 一致性」
+開 https://corewisetw.github.io/ ，桌面 + 手機各掃一遍：
+- [ ] 按鈕風格一致（主要=漸層、次要=玻璃感；**沒有突兀外框、沒有看不見的文字**）。
+- [ ] 間距、對齊、視覺層級順眼；hover / :active / 點擊漣漪都有反應。
+- [ ] 文案正確、沒有佔位殘留（除非刻意保留並有 toast）。
+- [ ] QR 掃得出來、分享/複製有 toast。
+- [ ] 捲軸樣式在、滑順。
+
+> ⚠️ 截圖提醒：剛 `goto` 後 reveal 淡入動畫未完成，**先 `waitForTimeout(1500)` 再截**，否則會拍到空白/半透明，誤判成 bug。
+
+---
+
+## 🧩 常見坑（踩過的，別再踩）
+
+- **`<button>` 當按鈕用一定要重置預設**：`.btn` 已有 `border:0;background:none;font-family:inherit;appearance:none`。新增任何 `<button>` 樣式，先確認沒有灰底 `rgb(240,240,240)` 與 `outset` 外框。
+- **動畫用漸進增強**：`.reveal` 只在 `html.js` 時隱藏；JS 沒載入也要能看到內容。
+- **佔位連結**用 `href="#"`，由頁尾 JS 統一攔截跳 toast，不要讓它死跳頁頂。
+- 新增產品：複製產品區 `.pcard` 卡片，改 emoji / 標題 / 說明 / `href` / 徽章。
+
+---
+
+## 📦 Commit / 部署
+
+- Conventional Commits：`<type>(<scope>): <描述>`（feat / fix / style / content / docs / chore…），一次一事。
+- commit 訊息**不要**加 `Co-Authored-By`。
+- 推 `main` 就是上線；等 Pages build 完成再驗（可用 `gh api repos/corewisetw/corewisetw.github.io/pages/builds/latest -q .status` 看是否 `built`）。
+
+---
+**維護**：芯睿 CoreWise ・ dogr2487@gmail.com

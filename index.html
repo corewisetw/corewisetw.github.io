@@ -517,6 +517,11 @@
       navBar.querySelector('.menu-btn').setAttribute('aria-expanded','false');
     }
   });
+
+  // 佔位連結（href="#"）：點擊給回饋，不要死跳頁頂
+  document.querySelectorAll('a[href="#"]').forEach(a=>{
+    a.addEventListener('click', e=>{ e.preventDefault(); toast('此連結即將上線，敬請期待 ✨'); });
+  });
 </script>
 </body>
 </html>

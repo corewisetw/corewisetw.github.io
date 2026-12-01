@@ -1,0 +1,123 @@
+// 芯睿 CoreWise 官網 — E2E / UIUX 冒煙自檢
+// 目的：改完程式碼後「自己開瀏覽器驗」，把跑版、按鈕不一致、死連結擋在上線前。
+// 跑法（擇一）：
+//   1) 有 BrowserPool 的環境：  node pool-run.mjs checks/ui-smoke.mjs
+//   2) 本機 standalone：        見 AGENTS.md 的 standalone 版說明
+// 預設測線上站；要測本機改下面 SITE 即可。
+// 回傳 { pass, summary, failed[], results[] }；pass=false 代表有問題要修，不准說「完成」。
+async (page) => {
+  const SITE = 'https://corewisetw.github.io/';
+  const results = [];
+  const ok = (test, pass, detail) => results.push({ test, pass: !!pass, detail });
+
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
+
+  const jsErrors = [];
+  page.on('pageerror', e => jsErrors.push(e.message));
+
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.goto(SITE, { waitUntil: 'load' });
+  await page.waitForTimeout(1300); // 等字型 / reveal / QR
+
+  // ── A. 無 JS 錯誤、標題正確 ───────────────────────────────
+  ok('A1 無 JS 錯誤', jsErrors.length === 0, jsErrors[0]);
+  ok('A2 標題含「芯睿」', (await page.title()).includes('芯睿'));
+
+  // ── B. 三種寬度無橫向溢出（RWD 跑版） ─────────────────────
+  for (const w of [375, 768, 1280]) {
+    await page.setViewportSize({ width: w, height: 900 });
+    await page.waitForTimeout(250);
+    const over = await page.evaluate(() =>
+      document.documentElement.scrollWidth - document.documentElement.clientWidth);
+    ok(`B ${w}px 無橫向溢出`, over <= 1, `overflow=${over}px`);
+  }
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForTimeout(200);
+
+  // ── C. 每個連結/按鈕：可點 + 目標有效（無壞連結） ──────────
+  const links = await page.evaluate(() => {
+    const out = [];
+    document.querySelectorAll('a,button').forEach(el => {
+      const s = getComputedStyle(el);
+      const r = el.getBoundingClientRect();
+      const visible = s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.height > 0;
+      const href = el.getAttribute('href');
+      let broken = false;
+      if (el.tagName === 'A') {
+        if (href == null || href === '') broken = true;                         // 無 href
+        else if (href.startsWith('#') && href !== '#') broken = !document.getElementById(href.slice(1)); // 錨點不存在
+        // href="#" 視為佔位，交由 JS 攔截（另測），不算壞
+      } else { // button
+        broken = !(el.getAttribute('onclick') || el.onclick); // 按鈕要有行為
+      }
+      const dead = visible && (s.pointerEvents === 'none'); // 看得到卻點不到
+      out.push({ tag: el.tagName, txt: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 12), href, visible, broken, dead });
+    });
+    return out;
+  });
+  const brokenLinks = links.filter(l => l.visible && l.broken);
+  const deadLinks = links.filter(l => l.dead);
+  ok('C1 無壞連結（錨點/按鈕行為）', brokenLinks.length === 0, brokenLinks.map(l => `${l.txt}→${l.href}`).join(', '));
+  ok('C2 無「看得到卻點不到」', deadLinks.length === 0, deadLinks.map(l => l.txt).join(', '));
+
+  // ── D. 原生 <button> 預設樣式沒有外洩（灰底 / outset 外框） ──
+  const btnLeak = await page.evaluate(() => {
+    const bad = [];
+    document.querySelectorAll('button.btn').forEach(b => {
+      const s = getComputedStyle(b);
+      if (s.borderTopStyle === 'outset') bad.push((b.textContent || '').trim() + ':outset');
+      if (s.backgroundColor === 'rgb(240, 240, 240)') bad.push((b.textContent || '').trim() + ':gray-bg');
+    });
+    return bad;
+  });
+  ok('D1 按鈕無瀏覽器預設樣式外洩', btnLeak.length === 0, btnLeak.join(', '));
+
+  // ── E. 佔位連結 href="#" 點擊不跳頁頂、且有 toast 回饋 ──────
+  const placeholder = page.locator('a[href="#"]').first();
+  if (await placeholder.count()) {
+    await page.evaluate(() => window.scrollTo(0, 400));
+    await page.waitForTimeout(100);
+    const before = await page.evaluate(() => window.scrollY);
+    await placeholder.click({ force: true });
+    await page.waitForTimeout(200);
+    const after = await page.evaluate(() => window.scrollY);
+    const toastShown = await page.locator('#toast.show').count() > 0;
+    ok('E1 佔位連結不跳頁頂', Math.abs(after - before) < 30, `scroll ${before}→${after}`);
+    ok('E2 佔位連結有 toast 回饋', toastShown);
+  }
+
+  // ── F. QR code 有渲染（canvas 152×152） ───────────────────
+  const qr = await page.evaluate(() => {
+    const c = document.querySelector('#qr canvas');
+    if (!c) return null;
+    const r = c.getBoundingClientRect();
+    return { w: Math.round(r.width), h: Math.round(r.height) };
+  });
+  ok('F1 QR canvas 已渲染', qr && qr.w >= 100 && qr.h >= 100, JSON.stringify(qr));
+
+  // ── G. 分享 / 複製 函式存在 ───────────────────────────────
+  const fns = await page.evaluate(() => ({ s: typeof window.shareSite, c: typeof window.copyLink }));
+  ok('G1 分享/複製函式存在', fns.s === 'function' && fns.c === 'function', JSON.stringify(fns));
+
+  // ── H. 手機漢堡選單：顯示、可展開、連結可見 ────────────────
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.waitForTimeout(250);
+  const menuBtn = page.locator('.menu-btn');
+  ok('H1 手機漢堡鈕顯示', await menuBtn.isVisible());
+  const navLinksHidden = await page.locator('.nav-links a').first().evaluate(a => getComputedStyle(a.closest('.nav-links')).opacity);
+  await menuBtn.click();
+  await page.waitForTimeout(350);
+  const opened = await page.evaluate(() => document.querySelector('header.nav').classList.contains('open'));
+  const navLinksShown = await page.locator('.nav-links').evaluate(el => getComputedStyle(el).opacity);
+  ok('H2 漢堡可展開', opened && navLinksShown === '1', `closed-opacity=${navLinksHidden} open-opacity=${navLinksShown}`);
+
+  // ── 彙總 ──────────────────────────────────────────────────
+  const failed = results.filter(r => !r.pass);
+  return {
+    pass: failed.length === 0,
+    summary: `${results.length - failed.length}/${results.length} passed`,
+    failed: failed.map(r => `${r.test}${r.detail ? ' (' + r.detail + ')' : ''}`),
+    results,
+  };
+};
