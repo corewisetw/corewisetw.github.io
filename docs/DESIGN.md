@@ -80,7 +80,7 @@
 - 卡片圓角用 `var(--radius)`(18px);大區塊(CTA、分享盒)用 26px。
 
 ### 固定封面規則
-- 產品**沒有自己的封面** → 自動套用 [`assets/cover-default.svg`](../assets/cover-default.svg)(深底 + 品牌光暈 + 六角 logo)。
+- 產品**沒有自己的封面** → 自動套用 [`assets/cover-default.svg`](../assets/cover-default.svg)(深底 + 品牌光暈 + 角落的淡六角裝飾;**中央刻意留空**,因為卡片會在封面中央放符號 / emoji,若封面自己也在中央畫圖就會疊成兩層)。
   這是 `.cover` 的 CSS 預設,**不需任何額外設定**。要換全站預設封面,只換這一張圖。
 - 產品**有自己的封面** → 卡片加 `data-cover="assets/covers/xxx.jpg"`,[`ProductCover.js`](../js/ProductCover.js) 會預載後套上。
 - 自訂封面**載入失敗** → 自動退回固定封面,不會破圖。
