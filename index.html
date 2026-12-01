@@ -1,0 +1,371 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>芯睿 CoreWise・數位工作室</title>
+<meta name="description" content="芯睿 CoreWise 是一間專注打造細膩數位體驗的工作室，從占卜到工具，把想法做成好用又好看的產品。" />
+<meta property="og:title" content="芯睿 CoreWise・數位工作室" />
+<meta property="og:description" content="把想法做成好用又好看的產品。" />
+<meta property="og:type" content="website" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
+<script>document.documentElement.classList.add('js');</script>
+<style>
+  :root{
+    --bg:#0a0d14;
+    --bg-soft:#10151f;
+    --card:#141a26;
+    --card-hi:#1a2231;
+    --line:rgb(255 255 255 / 9%);
+    --line-hi:rgb(255 255 255 / 16%);
+    --fg:#eef2f8;
+    --muted:#9aa7bd;
+    --muted-dim:#6b7689;
+    --brand:#39d0d8;      /* 芯 core — cyan */
+    --brand-2:#6c7bff;    /* indigo */
+    --gold:#e8c37a;       /* 睿 wisdom — warm */
+    --radius:18px;
+    --maxw:1120px;
+    --ease:cubic-bezier(.22,.61,.36,1);
+  }
+
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--fg);
+    font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.7;
+    -webkit-font-smoothing:antialiased;
+    overflow-x:hidden;
+  }
+  a{color:inherit;text-decoration:none}
+  h1,h2,h3{font-family:"Sora","Noto Sans TC",sans-serif;line-height:1.2;letter-spacing:-.01em;margin:0}
+  section{position:relative}
+  .wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+
+  /* ---- background glow ---- */
+  .bg-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+  .orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+  .orb.a{width:46vw;height:46vw;left:-10vw;top:-12vw;background:radial-gradient(circle,rgba(57,208,216,.55),transparent 65%);animation:float1 22s var(--ease) infinite alternate}
+  .orb.b{width:40vw;height:40vw;right:-12vw;top:10vh;background:radial-gradient(circle,rgba(108,123,255,.5),transparent 65%);animation:float2 26s var(--ease) infinite alternate}
+  .orb.c{width:34vw;height:34vw;left:30vw;bottom:-14vw;background:radial-gradient(circle,rgba(232,195,122,.28),transparent 65%);animation:float1 30s var(--ease) infinite alternate}
+  @keyframes float1{to{transform:translate3d(6%,8%,0) scale(1.1)}}
+  @keyframes float2{to{transform:translate3d(-7%,-6%,0) scale(1.08)}}
+  @media (prefers-reduced-motion:reduce){.orb{animation:none}}
+
+  .page{position:relative;z-index:1}
+
+  /* ---- nav ---- */
+  header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgb(10 13 20 / 62%);border-bottom:1px solid var(--line)}
+  .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
+  .brand{display:flex;align-items:center;gap:11px;font-family:"Sora",sans-serif;font-weight:800;font-size:19px;letter-spacing:.02em}
+  .brand .en{color:var(--muted);font-weight:700}
+  .logo{width:32px;height:32px;flex:none}
+  .nav-links{display:flex;gap:28px;align-items:center}
+  .nav-links a{color:var(--muted);font-size:15px;font-weight:500;transition:color .2s}
+  .nav-links a:hover{color:var(--fg)}
+  .nav-cta{padding:9px 18px;border-radius:999px;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#06121a!important;font-weight:700;font-size:14px;transition:transform .2s var(--ease),box-shadow .2s}
+  .nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgb(57 208 216 / 25%)}
+  .menu-btn{display:none;background:none;border:0;color:var(--fg);cursor:pointer;padding:8px}
+
+  /* ---- hero ---- */
+  .hero{padding:104px 0 88px;text-align:center}
+  .eyebrow{display:inline-flex;align-items:center;gap:8px;padding:7px 16px;border:1px solid var(--line-hi);border-radius:999px;font-size:13px;color:var(--muted);margin-bottom:28px}
+  .eyebrow .dot{width:7px;height:7px;border-radius:50%;background:var(--brand);box-shadow:0 0 12px var(--brand)}
+  .hero h1{font-size:clamp(40px,7vw,76px);font-weight:800}
+  .hero h1 .grad{background:linear-gradient(110deg,var(--brand) 10%,var(--brand-2) 55%,var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p.lead{max-width:640px;margin:24px auto 0;font-size:clamp(17px,2.4vw,20px);color:var(--muted)}
+  .hero-actions{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;margin-top:40px}
+  .btn{display:inline-flex;align-items:center;gap:9px;padding:14px 26px;border-radius:999px;font-weight:700;font-size:15px;transition:transform .2s var(--ease),box-shadow .2s,background .2s}
+  .btn-primary{background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#06121a}
+  .btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgb(57 208 216 / 24%)}
+  .btn-ghost{border:1px solid var(--line-hi);color:var(--fg)}
+  .btn-ghost:hover{transform:translateY(-2px);background:var(--card)}
+
+  .stats{display:flex;gap:40px;justify-content:center;flex-wrap:wrap;margin-top:60px}
+  .stat .n{font-family:"Sora";font-size:30px;font-weight:800;background:linear-gradient(120deg,var(--brand),var(--gold));-webkit-background-clip:text;background-clip:text;color:transparent}
+  .stat .l{font-size:13px;color:var(--muted-dim);margin-top:2px}
+
+  /* ---- section head ---- */
+  .sec{padding:84px 0}
+  .sec-head{text-align:center;max-width:640px;margin:0 auto 52px}
+  .sec-head .tag{font-size:14px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--brand)}
+  .sec-head h2{font-size:clamp(28px,4.4vw,40px);font-weight:800;margin:12px 0 14px}
+  .sec-head p{color:var(--muted);font-size:16px;margin:0}
+
+  /* ---- about / values ---- */
+  .values{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  .vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;transition:transform .25s var(--ease),border-color .25s,background .25s}
+  .vcard:hover{transform:translateY(-5px);border-color:var(--line-hi);background:var(--card-hi)}
+  .vicon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,rgb(57 208 216 / 18%),rgb(108 123 255 / 18%));margin-bottom:18px}
+  .vcard h3{font-size:19px;margin-bottom:9px}
+  .vcard p{color:var(--muted);font-size:15px;margin:0}
+
+  /* ---- products ---- */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:22px}
+  .pcard{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .28s var(--ease),border-color .28s,box-shadow .28s}
+  .pcard:hover{transform:translateY(-6px);border-color:var(--line-hi);box-shadow:0 24px 50px rgb(0 0 0 / 38%)}
+  .pcard.live:hover{box-shadow:0 24px 54px rgb(57 208 216 / 18%)}
+  .pcard .cover{aspect-ratio:16/10;position:relative;display:grid;place-items:center;overflow:hidden}
+  .cover-rune{background:radial-gradient(130% 120% at 30% 20%,#1b2f44,#0c1522)}
+  .cover-soon{background:linear-gradient(135deg,#161c28,#10141d)}
+  .cover .emoji{font-size:48px;filter:drop-shadow(0 6px 18px rgb(0 0 0 / 45%));transition:transform .4s var(--ease)}
+  .pcard:hover .cover .emoji{transform:scale(1.12) rotate(-4deg)}
+  .pbody{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
+  .ptags{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
+  .ptag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgb(255 255 255 / 6%);color:var(--muted)}
+  .ptag.on{background:rgb(57 208 216 / 14%);color:var(--brand)}
+  .pcard h3{font-size:20px;margin-bottom:8px}
+  .pcard p{color:var(--muted);font-size:14.5px;margin:0 0 18px;flex:1}
+  .plink{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--brand)}
+  .plink.soon{color:var(--muted-dim)}
+  .plink .arr{transition:transform .2s var(--ease)}
+  .pcard:hover .plink .arr{transform:translateX(4px)}
+  .badge{position:absolute;top:14px;right:14px;z-index:2;font-size:11px;font-weight:700;letter-spacing:.06em;padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px)}
+  .badge.live{background:rgb(57 208 216 / 18%);color:var(--brand);border:1px solid rgb(57 208 216 / 35%)}
+  .badge.soon{background:rgb(255 255 255 / 8%);color:var(--muted);border:1px solid var(--line-hi)}
+
+  /* ---- cta band ---- */
+  .cta{margin:40px 0}
+  .cta-box{background:linear-gradient(120deg,rgb(57 208 216 / 12%),rgb(108 123 255 / 12%));border:1px solid var(--line-hi);border-radius:26px;padding:56px 32px;text-align:center}
+  .cta-box h2{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:14px}
+  .cta-box p{color:var(--muted);max-width:520px;margin:0 auto 30px}
+
+  /* ---- footer ---- */
+  footer{border-top:1px solid var(--line);padding:46px 0 40px;margin-top:40px}
+  .foot-in{display:flex;justify-content:space-between;gap:28px;flex-wrap:wrap;align-items:flex-start}
+  .foot-brand{max-width:300px}
+  .foot-brand p{color:var(--muted-dim);font-size:14px;margin:12px 0 0}
+  .foot-links{display:flex;gap:56px;flex-wrap:wrap}
+  .foot-col h4{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--muted-dim);margin:0 0 14px}
+  .foot-col a{display:block;color:var(--muted);font-size:14.5px;padding:4px 0;transition:color .2s}
+  .foot-col a:hover{color:var(--fg)}
+  .copy{margin-top:38px;padding-top:24px;border-top:1px solid var(--line);color:var(--muted-dim);font-size:13px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+
+  /* ---- reveal (progressive enhancement: only hides when JS is active) ---- */
+  html.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+  html.js .reveal.in{opacity:1;transform:none}
+  @media (prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none}}
+
+  /* ---- responsive ---- */
+  @media (max-width:860px){
+    .values,.grid{grid-template-columns:1fr 1fr}
+  }
+  @media (max-width:640px){
+    .nav-links{display:none}
+    .menu-btn{display:block}
+    .values,.grid{grid-template-columns:1fr}
+    .hero{padding:72px 0 64px}
+    .stats{gap:28px}
+    .foot-in{flex-direction:column}
+  }
+</style>
+</head>
+<body>
+
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
+</div>
+
+<div class="page">
+
+  <!-- NAV -->
+  <header class="nav">
+    <div class="wrap nav-in">
+      <a href="#top" class="brand" aria-label="芯睿 CoreWise">
+        <svg class="logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32">
+            <stop stop-color="#39d0d8"/><stop offset="1" stop-color="#6c7bff"/></linearGradient></defs>
+          <path d="M16 2l12 7v14l-12 7L4 23V9l12-7z" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/>
+          <circle cx="16" cy="16" r="4.4" fill="url(#lg)"/>
+        </svg>
+        <span>芯睿<span class="en">&nbsp;CoreWise</span></span>
+      </a>
+      <nav class="nav-links">
+        <a href="#products">產品</a>
+        <a href="#about">理念</a>
+        <a href="#contact">聯絡</a>
+        <a href="#contact" class="nav-cta">合作洽談</a>
+      </nav>
+      <button class="menu-btn" aria-label="選單" onclick="document.querySelector('.nav-links').style.display = (getComputedStyle(this.previousElementSibling).display==='none'?'flex':'none')">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <!-- HERO -->
+  <section class="hero" id="top">
+    <div class="wrap">
+      <span class="eyebrow reveal"><span class="dot"></span>數位產品工作室 · Digital Studio</span>
+      <h1 class="reveal">把想法，做成<br><span class="grad">好用又好看</span>的產品</h1>
+      <p class="lead reveal">芯睿 CoreWise 是一間專注細節的數位工作室。<br>從占卜體驗到日常工具，我們把每一個點子打磨成真正值得使用的作品。</p>
+      <div class="hero-actions reveal">
+        <a href="#products" class="btn btn-primary">探索產品
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+        <a href="#contact" class="btn btn-ghost">聊聊合作</a>
+      </div>
+      <div class="stats reveal">
+        <div class="stat"><div class="n">1</div><div class="l">上線產品</div></div>
+        <div class="stat"><div class="n">∞</div><div class="l">正在醞釀</div></div>
+        <div class="stat"><div class="n">100%</div><div class="l">自家打造</div></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PRODUCTS -->
+  <section class="sec" id="products">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="tag">Products</div>
+        <h2>工作室作品</h2>
+        <p>每一個產品都是獨立的一頁式體驗。點進去，看看它們各自的世界。</p>
+      </div>
+      <div class="grid">
+
+        <!-- 真實產品：盧恩占卜 -->
+        <a class="pcard live reveal" href="#" data-product="rune">
+          <span class="badge live">● 上線中</span>
+          <div class="cover cover-rune"><span class="emoji">ᚠ</span></div>
+          <div class="pbody">
+            <div class="ptags"><span class="ptag on">占卜</span><span class="ptag">互動體驗</span></div>
+            <h3>盧恩占卜 Rune</h3>
+            <p>沉浸式的北歐盧恩符文占卜。洗牌、翻牌、解讀，一氣呵成的儀式感網頁體驗。</p>
+            <span class="plink">進入產品 <span class="arr">→</span></span>
+          </div>
+        </a>
+
+        <!-- 佔位卡片：複製這個 <a>，改 emoji / 標題 / 說明 / 連結即可新增產品 -->
+        <a class="pcard reveal" href="#" data-product="placeholder">
+          <span class="badge soon">即將推出</span>
+          <div class="cover cover-soon"><span class="emoji">✦</span></div>
+          <div class="pbody">
+            <div class="ptags"><span class="ptag">待公開</span></div>
+            <h3>下一個作品</h3>
+            <p>這裡預留給你的下一個產品。把 emoji、標題、說明和連結換掉就能上架。</p>
+            <span class="plink soon">敬請期待</span>
+          </div>
+        </a>
+
+        <a class="pcard reveal" href="#" data-product="placeholder">
+          <span class="badge soon">即將推出</span>
+          <div class="cover cover-soon"><span class="emoji">◈</span></div>
+          <div class="pbody">
+            <div class="ptags"><span class="ptag">待公開</span></div>
+            <h3>下一個作品</h3>
+            <p>複製任一張卡片即可新增。產品頁可各自獨立成一個 HTML。</p>
+            <span class="plink soon">敬請期待</span>
+          </div>
+        </a>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ABOUT / VALUES -->
+  <section class="sec" id="about">
+    <div class="wrap">
+      <div class="sec-head reveal">
+        <div class="tag">Philosophy</div>
+        <h2>用心出發</h2>
+        <p>「芯」是核心與技術，「睿」是洞察與智慧——而這一切，都從「用心」開始。</p>
+      </div>
+      <div class="values">
+        <div class="vcard reveal">
+          <div class="vicon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d0d8" stroke-width="2"><path d="M12 2l2.5 7h7l-5.7 4.2L18 20l-6-4.4L6 20l2.2-6.8L2.5 9h7L12 2z"/></svg>
+          </div>
+          <h3>細節即體驗</h3>
+          <p>動效、留白、節奏——使用者感受到的「好」，藏在這些看不見的地方。</p>
+        </div>
+        <div class="vcard reveal">
+          <div class="vicon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c7bff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
+          </div>
+          <h3>技術有溫度</h3>
+          <p>效能、可用性是底線；但我們更在意作品有沒有打動人的那一下。</p>
+        </div>
+        <div class="vcard reveal">
+          <div class="vicon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8c37a" stroke-width="2"><path d="M12 3a9 9 0 100 18 9 9 0 000-18z"/><path d="M12 7v5l3 2"/></svg>
+          </div>
+          <h3>持續打磨</h3>
+          <p>產品上線不是結束，是開始。我們長期維護、慢慢讓它更好。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA -->
+  <section class="sec cta">
+    <div class="wrap">
+      <div class="cta-box reveal">
+        <h2>有想法，想一起做？</h2>
+        <p>不論是合作提案、產品點子，還是純粹想聊聊，都歡迎找我們。</p>
+        <a href="#contact" class="btn btn-primary">聯絡芯睿
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer id="contact">
+    <div class="wrap">
+      <div class="foot-in">
+        <div class="foot-brand">
+          <a href="#top" class="brand" style="font-size:18px">
+            <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
+              <path d="M16 2l12 7v14l-12 7L4 23V9l12-7z" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/>
+              <circle cx="16" cy="16" r="4.4" fill="url(#lg)"/>
+            </svg>
+            <span>芯睿<span class="en">&nbsp;CoreWise</span></span>
+          </a>
+          <p>把想法做成好用又好看的產品。<br>一間專注細節的數位工作室。</p>
+        </div>
+        <div class="foot-links">
+          <div class="foot-col">
+            <h4>產品</h4>
+            <a href="#">盧恩占卜 Rune</a>
+            <a href="#products">全部作品</a>
+          </div>
+          <div class="foot-col">
+            <h4>工作室</h4>
+            <a href="#about">理念</a>
+            <a href="#contact">合作洽談</a>
+          </div>
+          <div class="foot-col">
+            <h4>聯絡</h4>
+            <a href="mailto:dogr2487@gmail.com">dogr2487@gmail.com</a>
+            <!-- 社群連結：換成你的實際網址 -->
+            <a href="#">社群</a>
+          </div>
+        </div>
+      </div>
+      <div class="copy">
+        <span>© <span id="yr"></span> 芯睿 CoreWise. All rights reserved.</span>
+        <span>Made with care ・ 台灣</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+
+<script>
+  document.getElementById('yr').textContent = new Date().getFullYear();
+
+  // scroll reveal
+  const io = new IntersectionObserver((entries)=>{
+    for(const e of entries){ if(e.isIntersecting){ e.target.classList.add('in'); io.unobserve(e.target); } }
+  },{threshold:.14, rootMargin:'0px 0px -40px 0px'});
+  document.querySelectorAll('.reveal').forEach((el,i)=>{
+    el.style.transitionDelay = (Math.min(i,6)*55)+'ms';
+    io.observe(el);
+  });
+</script>
+</body>
+</html>
