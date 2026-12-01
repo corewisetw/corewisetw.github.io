@@ -110,6 +110,53 @@ async (page) => {
   const mails = await page.evaluate(() => [...document.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href')));
   ok('J1 信箱皆為 corewise.me@gmail.com', mails.length > 0 && mails.every(m => m === 'mailto:corewise.me@gmail.com'), mails.join(','));
 
+  // ── K. 護眼 / 深色:文字對比 ≥ 4.5、背景層級「只看亮度」也分得出(灰階可辨) ──
+  const themeReport = await page.evaluate(() => {
+    const root = document.documentElement;
+    const lum = hex => { const m = hex.trim().match(/^#?([0-9a-f]{2})([0-9a-f]{2})([0-9a-f]{2})$/i); if (!m) return null;
+      const c = [1,2,3].map(i => parseInt(m[i],16)/255).map(v => v <= .03928 ? v/12.92 : Math.pow((v+.055)/1.055, 2.4));
+      return .2126*c[0] + .7152*c[1] + .0722*c[2]; };
+    const ratio = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((p,q)=>q-p); return (x+.05)/(y+.05); };
+    const out = {};
+    for (const theme of ['eye', 'dark']) {
+      root.dataset.theme = theme;
+      const v = n => getComputedStyle(root).getPropertyValue(n);
+      const t = {};
+      t['fg/bg'] = ratio(v('--fg'), v('--bg'));
+      t['muted/bg'] = ratio(v('--muted'), v('--bg'));
+      t['muted-dim/bg'] = ratio(v('--muted-dim'), v('--bg'));
+      t['muted/card'] = ratio(v('--muted'), v('--card'));
+      t['muted-dim/card'] = ratio(v('--muted-dim'), v('--card'));
+      t['brand/bg'] = ratio(v('--brand'), v('--bg'));
+      t['brand/card'] = ratio(v('--brand'), v('--card'));
+      t['on-brand/brand'] = ratio(v('--on-brand'), v('--brand'));
+      t['on-brand/brand-2'] = ratio(v('--on-brand'), v('--brand-2'));
+      const layers = { 'card/bg': ratio(v('--card'), v('--bg')), 'card-hi/card': ratio(v('--card-hi'), v('--card')) };
+      out[theme] = { text: t, layers };
+    }
+    root.dataset.theme = 'eye';
+    return out;
+  });
+  for (const theme of ['eye', 'dark']) {
+    const low = Object.entries(themeReport[theme].text).filter(([, r]) => r < 4.5).map(([k, r]) => k + '=' + r.toFixed(2));
+    ok(`K1 ${theme} 文字對比皆 ≥ 4.5`, low.length === 0, low.join(', '));
+    const flat = Object.entries(themeReport[theme].layers).filter(([, r]) => r < 1.05).map(([k, r]) => k + '=' + r.toFixed(2));
+    ok(`K2 ${theme} 背景層級亮度可辨(灰階)`, flat.length === 0, flat.join(', '));
+  }
+
+  // ── L. 主題切換鈕:預設護眼、可切換、會記住 ──
+  const themeBtn = page.locator('.theme-btn').first();
+  const t0 = await page.evaluate(() => document.documentElement.dataset.theme);
+  await themeBtn.click();
+  await page.waitForTimeout(150);
+  const t1 = await page.evaluate(() => ({ th: document.documentElement.dataset.theme, saved: localStorage.getItem('cw-theme'), pressed: document.querySelector('.theme-btn').getAttribute('aria-pressed') }));
+  await themeBtn.click();
+  await page.waitForTimeout(150);
+  const t2 = await page.evaluate(() => ({ th: document.documentElement.dataset.theme, saved: localStorage.getItem('cw-theme') }));
+  ok('L1 預設為護眼模式', t0 === 'eye', t0);
+  ok('L2 切換鈕可切到深色並記住', t1.th === 'dark' && t1.saved === 'dark' && t1.pressed === 'false', JSON.stringify(t1));
+  ok('L3 再按一次回到護眼', t2.th === 'eye' && t2.saved === 'eye', JSON.stringify(t2));
+
   // ── H. 手機漢堡選單：顯示、可展開、連結可見 ────────────────
   await page.setViewportSize({ width: 375, height: 812 });
   await page.waitForTimeout(250);
