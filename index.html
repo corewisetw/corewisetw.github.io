@@ -11,7 +11,12 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&family=Sora:wght@600;700;800&display=swap" rel="stylesheet" />
-<script>document.documentElement.classList.add('js');</script>
+<script>
+  /* 先於首次繪製設定 js 與主題,避免閃爍。預設護眼(eye);使用者選擇存在 localStorage。 */
+  document.documentElement.classList.add('js');
+  try { var t = localStorage.getItem('cw-theme'); document.documentElement.dataset.theme = (t === 'dark' || t === 'eye') ? t : 'eye'; }
+  catch (e) { document.documentElement.dataset.theme = 'eye'; }
+</script>
 <link rel="stylesheet" href="css/tokens.css" />
 <link rel="stylesheet" href="css/base.css" />
 <link rel="stylesheet" href="css/layout.css" />
@@ -31,7 +36,7 @@
       <a href="#top" class="brand" aria-label="芯睿 CoreWise">
         <svg class="logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
           <defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32">
-            <stop stop-color="#39d0d8"/><stop offset="1" stop-color="#6c7bff"/></linearGradient></defs>
+            <stop style="stop-color:var(--brand)"/><stop offset="1" style="stop-color:var(--brand-2)"/></linearGradient></defs>
           <path d="M16 2l12 7v14l-12 7L4 23V9l12-7z" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/>
           <circle cx="16" cy="16" r="4.4" fill="url(#lg)"/>
         </svg>
@@ -43,9 +48,15 @@
         <a href="#contact">聯絡</a>
         <a href="#contact" class="nav-cta">合作洽談</a>
       </nav>
+      <div class="nav-tools">
+        <button class="theme-btn" type="button" data-action="theme" aria-pressed="true" aria-label="切換護眼模式" title="切換護眼 / 深色模式">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span class="theme-label">護眼</span>
+        </button>
       <button class="menu-btn" aria-label="選單" aria-expanded="false" data-action="menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
+      </div>
     </div>
   </header>
 
@@ -140,21 +151,21 @@
       <div class="values">
         <div class="vcard reveal">
           <div class="vicon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#39d0d8" stroke-width="2"><path d="M12 2l2.5 7h7l-5.7 4.2L18 20l-6-4.4L6 20l2.2-6.8L2.5 9h7L12 2z"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--brand)" stroke-width="2"><path d="M12 2l2.5 7h7l-5.7 4.2L18 20l-6-4.4L6 20l2.2-6.8L2.5 9h7L12 2z"/></svg>
           </div>
           <h3>細節即體驗</h3>
           <p>動效、留白、節奏——使用者感受到的「好」，藏在這些看不見的地方。</p>
         </div>
         <div class="vcard reveal">
           <div class="vicon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#6c7bff" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--brand-2)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
           </div>
           <h3>技術有溫度</h3>
           <p>效能、可用性是底線；但我們更在意作品有沒有打動人的那一下。</p>
         </div>
         <div class="vcard reveal">
           <div class="vicon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#e8c37a" stroke-width="2"><path d="M12 3a9 9 0 100 18 9 9 0 000-18z"/><path d="M12 7v5l3 2"/></svg>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="2"><path d="M12 3a9 9 0 100 18 9 9 0 000-18z"/><path d="M12 7v5l3 2"/></svg>
           </div>
           <h3>持續打磨</h3>
           <p>產品上線不是結束，是開始。我們長期維護、慢慢讓它更好。</p>
@@ -249,6 +260,7 @@
 <script src="js/ScrollReveal.js"></script>
 <script src="js/RippleEffect.js"></script>
 <script src="js/MobileNav.js"></script>
+<script src="js/ThemeManager.js"></script>
 <script src="js/ShareManager.js"></script>
 <script src="js/ProductCover.js"></script>
 <script src="js/PlaceholderGuard.js"></script>

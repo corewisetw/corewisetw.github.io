@@ -2,31 +2,54 @@
    tokens.css — 設計變數(Design Tokens)
    全站顏色 / 圓角 / 尺寸 / 動畫曲線的「唯一來源」。
    要改配色或圓角,只動這支,整站自動跟著變。
-   對照說明見 docs/DESIGN.md。
+   主題:預設「護眼 eye」;另有「深色 dark」。由 <html data-theme="eye|dark"> 切換(js/ThemeManager.js)。
+   其他 CSS 一律用 var(--token),不要寫死色碼。對照說明見 docs/DESIGN.md。
    ============================================================ */
+
+/* ---- 與主題無關的共用值 ---- */
 :root{
-  /* 背景 / 表面(由深到淺) */
-  --bg:#0a0d14;        /* 頁面底色 */
-  --bg-soft:#10151f;   /* 次要底、輸入框底 */
-  --card:#141a26;      /* 卡片底 */
-  --card-hi:#1a2231;   /* 卡片 hover 底 */
-
-  /* 分隔線 */
-  --line:rgb(255 255 255 / 9%);
-  --line-hi:rgb(255 255 255 / 16%);
-
-  /* 文字(由亮到暗) */
-  --fg:#eef2f8;        /* 主文字 */
-  --muted:#9aa7bd;     /* 次要文字 */
-  --muted-dim:#6b7689; /* 更弱的說明 / 版權 */
-
-  /* 品牌色 */
-  --brand:#39d0d8;     /* 芯 core — cyan,主色 */
-  --brand-2:#6c7bff;   /* indigo,漸層第二色 */
-  --gold:#e8c37a;      /* 睿 wisdom — warm,點綴色 */
-
-  /* 形狀 / 尺寸 / 動態 */
   --radius:18px;       /* 卡片預設圓角 */
   --maxw:1120px;       /* 版心最大寬 */
   --ease:cubic-bezier(.22,.61,.36,1); /* 全站統一緩動 */
+}
+
+/* ---- 深色(dark):原本的青藍霓虹風格 ---- */
+:root[data-theme="dark"]{
+  --bg:#0a0d14;  --bg-soft:#10151f;  --card:#141a26;  --card-hi:#1a2231;
+  --line:rgb(255 255 255 / 9%);  --line-hi:rgb(255 255 255 / 16%);
+  --fg:#eef2f8;  --muted:#9aa7bd;  --muted-dim:#8592a7;
+  --brand:#39d0d8;  --brand-2:#6c7bff;  --gold:#e8c37a;
+  --on-brand:#06121a;                      /* 彩色底(主按鈕等)上的文字色 */
+  --brand-tint:rgb(57 208 216 / 14%);      /* 主色淡底(標籤) */
+  --brand-tint-2:rgb(57 208 216 / 18%);    /* 主色淡底(徽章/圖示) */
+  --brand-2-tint:rgb(108 123 255 / 18%);
+  --brand-line:rgb(57 208 216 / 35%);
+  --glow:rgb(57 208 216 / 24%);            /* hover 光暈 */
+  --nav-bg:rgb(10 13 20 / 62%);  --menu-bg:#0b0e16;
+  --orb-opacity:.5;                        /* 背景光暈強度 */
+  --scroll:#4a5775;  --brand-hover-a:#5de0e6;  --brand-hover-b:#8591ff;
+  --sel:rgb(57 208 216 / 32%);
+  --cover-filter:none;
+}
+
+/* ---- 護眼(eye)預設:暖灰底、米白字、低飽和、弱化光暈 ----
+   目標:降低藍光與刺眼對比,但每個層級「只看亮度(灰階)」仍分得清楚。
+   文字對比皆 ≥ 4.5:1(由 checks/ui-smoke.mjs K 項自動驗證)。 */
+:root,
+:root[data-theme="eye"]{
+  --bg:#1c1b18;  --bg-soft:#232220;  --card:#2a2824;  --card-hi:#34312b;
+  --line:rgb(255 244 224 / 13%);  --line-hi:rgb(255 244 224 / 24%);
+  --fg:#efe9db;  --muted:#bdb4a3;  --muted-dim:#a0978a;
+  --brand:#7fd3c6;  --brand-2:#a3b0ee;  --gold:#e0c284;
+  --on-brand:#161512;
+  --brand-tint:rgb(127 211 198 / 16%);
+  --brand-tint-2:rgb(127 211 198 / 20%);
+  --brand-2-tint:rgb(163 176 238 / 20%);
+  --brand-line:rgb(127 211 198 / 50%);
+  --glow:rgb(127 211 198 / 16%);
+  --nav-bg:rgb(28 27 24 / 80%);  --menu-bg:#1c1b18;
+  --orb-opacity:.12;
+  --scroll:#6d665a;  --brand-hover-a:#9ae0d5;  --brand-hover-b:#b9c3f3;
+  --sel:rgb(127 211 198 / 34%);
+  --cover-filter:saturate(.7) brightness(.95);
 }

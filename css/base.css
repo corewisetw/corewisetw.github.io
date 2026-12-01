@@ -6,16 +6,16 @@
    ============================================================ */
 *{box-sizing:border-box}
 
-html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#4a5775 transparent}
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:var(--scroll) transparent}
 
 /* 捲軸樣式 (WebKit) */
 ::-webkit-scrollbar{width:12px;height:12px}
 ::-webkit-scrollbar-track{background:var(--bg-soft)}
 ::-webkit-scrollbar-thumb{background:linear-gradient(var(--brand),var(--brand-2));border:3px solid var(--bg-soft);border-radius:999px;background-clip:padding-box}
-::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#5de0e6,#8591ff);border:3px solid var(--bg-soft);border-radius:999px;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,var(--brand-hover-a),var(--brand-hover-b));border:3px solid var(--bg-soft);border-radius:999px;background-clip:padding-box}
 ::-webkit-scrollbar-corner{background:var(--bg-soft)}
 
-::selection{background:rgb(57 208 216 / 32%);color:#fff}
+::selection{background:var(--sel);color:var(--fg)}
 
 body{
   margin:0;
@@ -37,7 +37,7 @@ section{position:relative}
 
 /* ---- 背景光暈 orbs(固定在視窗、不吃點擊) ---- */
 .bg-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
-.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:var(--orb-opacity);will-change:transform}
 .orb.a{width:46vw;height:46vw;left:-10vw;top:-12vw;background:radial-gradient(circle,rgba(57,208,216,.55),transparent 65%);animation:float1 22s var(--ease) infinite alternate}
 .orb.b{width:40vw;height:40vw;right:-12vw;top:10vh;background:radial-gradient(circle,rgba(108,123,255,.5),transparent 65%);animation:float2 26s var(--ease) infinite alternate}
 .orb.c{width:34vw;height:34vw;left:30vw;bottom:-14vw;background:radial-gradient(circle,rgba(232,195,122,.28),transparent 65%);animation:float1 30s var(--ease) infinite alternate}

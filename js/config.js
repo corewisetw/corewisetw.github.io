@@ -13,6 +13,9 @@ CW.config = Object.freeze({
   SHARE_TEXT: '芯睿 CoreWise 數位工作室',
   /** 產品沒有自己的封面時使用的固定封面(與 css/components.css 的 .cover 預設同一張) */
   DEFAULT_COVER: 'assets/cover-default.svg',
+  /** 主題:預設護眼(eye);可切換 dark。使用者選擇存在 localStorage[THEME_KEY] */
+  THEME_KEY: 'cw-theme',
+  DEFAULT_THEME: 'eye',
   /** 佔位連結(href="#")點擊時的提示 */
   PLACEHOLDER_MSG: '此連結即將上線,敬請期待 ✨',
 });

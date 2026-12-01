@@ -7,8 +7,8 @@
 
 /* ---- 按鈕(全站共用,務必從 .btn 繼承,不要讓 <button> 漏出瀏覽器預設樣式) ---- */
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;padding:14px 26px;border:0;border-radius:999px;background:none;font-family:inherit;font-weight:700;font-size:15px;line-height:1;cursor:pointer;-webkit-appearance:none;appearance:none;transition:transform .2s var(--ease),box-shadow .2s,background .2s,border-color .2s}
-.btn-primary{background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#06121a}
-.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px rgb(57 208 216 / 24%)}
+.btn-primary{background:linear-gradient(120deg,var(--brand),var(--brand-2));color:var(--on-brand)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 14px 34px var(--glow)}
 .btn-ghost{background:rgb(255 255 255 / 7%);border:1px solid rgb(255 255 255 / 12%);color:var(--fg)}
 .btn-ghost:hover{transform:translateY(-2px);background:rgb(255 255 255 / 14%);border-color:rgb(255 255 255 / 22%)}
 .btn-sm{padding:12px 20px;font-size:14px}
@@ -24,26 +24,26 @@
 /* ---- 理念卡 vcard ---- */
 .vcard{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:30px 26px;transition:transform .25s var(--ease),border-color .25s,background .25s}
 .vcard:hover{transform:translateY(-5px);border-color:var(--line-hi);background:var(--card-hi)}
-.vicon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,rgb(57 208 216 / 18%),rgb(108 123 255 / 18%));margin-bottom:18px}
+.vicon{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;background:linear-gradient(135deg,var(--brand-tint-2),var(--brand-2-tint));margin-bottom:18px}
 .vcard h3{font-size:19px;margin-bottom:9px}
 .vcard p{color:var(--muted);font-size:15px;margin:0}
 
 /* ---- 產品卡 pcard ---- */
 .pcard{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;transition:transform .28s var(--ease),border-color .28s,box-shadow .28s}
 .pcard:hover{transform:translateY(-6px);border-color:var(--line-hi);box-shadow:0 24px 50px rgb(0 0 0 / 38%)}
-.pcard.live:hover{box-shadow:0 24px 54px rgb(57 208 216 / 18%)}
+.pcard.live:hover{box-shadow:0 24px 54px var(--glow)}
 
 /* 封面:預設就是「固定封面」(assets/cover-default.svg)——產品沒有自己的封面時自動套用。
    產品有自己的封面:在 <a class="pcard" data-cover="assets/covers/xxx.jpg"> 指定,ProductCover.js 會覆蓋。
    需要特製底色(如盧恩):加一個 .cover-xxx 修飾類覆蓋 background。 */
-.cover{aspect-ratio:16/10;position:relative;display:grid;place-items:center;overflow:hidden;background:#0c1522 url("../assets/cover-default.svg") center/cover no-repeat}
+.cover{aspect-ratio:16/10;position:relative;display:grid;place-items:center;overflow:hidden;background:#0c1522 url("../assets/cover-default.svg") center/cover no-repeat;filter:var(--cover-filter)}
 .cover-rune{background:radial-gradient(130% 120% at 30% 20%,#1b2f44,#0c1522)}
 .cover .emoji{font-size:48px;filter:drop-shadow(0 6px 18px rgb(0 0 0 / 45%));transition:transform .4s var(--ease)}
 .pcard:hover .cover .emoji{transform:scale(1.12) rotate(-4deg)}
 .pbody{padding:22px 22px 24px;display:flex;flex-direction:column;flex:1}
 .ptags{display:flex;gap:8px;margin-bottom:12px;flex-wrap:wrap}
 .ptag{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:rgb(255 255 255 / 6%);color:var(--muted)}
-.ptag.on{background:rgb(57 208 216 / 14%);color:var(--brand)}
+.ptag.on{background:var(--brand-tint);color:var(--brand)}
 .pcard h3{font-size:20px;margin-bottom:8px}
 .pcard p{color:var(--muted);font-size:14.5px;margin:0 0 18px;flex:1}
 .plink{display:inline-flex;align-items:center;gap:7px;font-weight:700;font-size:14px;color:var(--brand)}
@@ -53,12 +53,12 @@
 
 /* 徽章 badge(上線中 / 即將推出) */
 .badge{position:absolute;top:14px;right:14px;z-index:2;font-size:11px;font-weight:700;letter-spacing:.06em;padding:5px 11px;border-radius:999px;backdrop-filter:blur(6px)}
-.badge.live{background:rgb(57 208 216 / 18%);color:var(--brand);border:1px solid rgb(57 208 216 / 35%)}
-.badge.soon{background:rgb(255 255 255 / 8%);color:var(--muted);border:1px solid var(--line-hi)}
+.badge.live{background:var(--brand-tint-2);color:var(--brand);border:1px solid var(--brand-line);font-weight:800}
+.badge.soon{background:transparent;color:var(--muted);border:1px dashed var(--line-hi)} /* 灰階可辨:上線中=實心底+實線框;即將推出=透明底+虛線框(不靠顏色) */
 
 /* ---- 社群圖示 soc ---- */
 .soc{width:46px;height:46px;border-radius:13px;display:grid;place-items:center;border:1px solid var(--line-hi);color:var(--muted);transition:transform .2s var(--ease),color .2s,border-color .2s,background .2s}
-.soc:hover{transform:translateY(-3px);border-color:transparent;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#06121a}
+.soc:hover{transform:translateY(-3px);border-color:transparent;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:var(--on-brand)}
 
 /* ---- QR code 盒 ---- */
 .qr-wrap{background:#fff;padding:14px;border-radius:16px;width:180px;height:180px;display:grid;place-items:center;flex:none}
@@ -66,7 +66,7 @@
 .qr-wrap #qr img,.qr-wrap #qr canvas{width:152px!important;height:152px!important;display:block}
 
 /* ---- Toast(右下角短暫提示) ---- */
-.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:#06121a;padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);z-index:100;box-shadow:0 10px 30px rgb(0 0 0 / 40%)}
+.toast{position:fixed;left:50%;bottom:28px;transform:translateX(-50%) translateY(20px);background:var(--fg);color:var(--on-brand);padding:12px 22px;border-radius:999px;font-weight:700;font-size:14px;opacity:0;pointer-events:none;transition:opacity .25s var(--ease),transform .25s var(--ease);z-index:100;box-shadow:0 10px 30px rgb(0 0 0 / 40%)}
 .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
 
 /* ---- 互動回饋:游標、按壓、點擊漣漪 ---- */
@@ -84,3 +84,10 @@ a,button,.pcard{cursor:pointer}
 html.js .reveal{opacity:0;transform:translateY(22px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
 html.js .reveal.in{opacity:1;transform:none}
 @media (prefers-reduced-motion:reduce){html.js .reveal{opacity:1;transform:none}}
+
+/* ---- 主題切換鈕(護眼 / 深色) ---- */
+.theme-btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 14px;border:1px solid var(--line-hi);border-radius:999px;background:rgb(255 255 255 / 5%);color:var(--muted);font-family:inherit;font-size:13px;font-weight:700;line-height:1;cursor:pointer;-webkit-appearance:none;appearance:none;transition:color .2s,border-color .2s,background .2s,transform .2s var(--ease)}
+.theme-btn:hover{color:var(--fg);border-color:var(--brand-line);transform:translateY(-1px)}
+.theme-btn:active{transform:scale(.96)}
+.theme-btn[aria-pressed="true"]{color:var(--brand);border-color:var(--brand-line);background:var(--brand-tint)}
+.theme-btn svg{flex:none}

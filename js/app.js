@@ -9,6 +9,7 @@
 
   const toast = new CW.Toast(document.getElementById('toast'));
 
+  new CW.ThemeManager({ root: document.documentElement, key: config.THEME_KEY, defaultTheme: config.DEFAULT_THEME, toast }).init();
   new CW.MobileNav(document.querySelector('header.nav')).init();
   new CW.ScrollReveal('.reveal').init();
   new CW.RippleEffect('.btn,.nav-cta,.pcard').init();

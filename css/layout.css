@@ -8,7 +8,7 @@
    ============================================================ */
 
 /* ---- 導覽列 nav(sticky + 毛玻璃) ---- */
-header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:rgb(10 13 20 / 62%);border-bottom:1px solid var(--line)}
+header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);background:var(--nav-bg);border-bottom:1px solid var(--line)}
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:11px;font-family:"Sora",sans-serif;font-weight:800;font-size:19px;letter-spacing:.02em}
 .brand .en{color:var(--muted);font-weight:700}
@@ -16,9 +16,10 @@ header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);backgroun
 .nav-links{display:flex;gap:28px;align-items:center}
 .nav-links a{color:var(--muted);font-size:15px;font-weight:500;transition:color .2s}
 .nav-links a:hover{color:var(--fg)}
-.nav-cta{padding:9px 18px;border-radius:999px;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:#06121a!important;font-weight:700;font-size:14px;transition:transform .2s var(--ease),box-shadow .2s}
-.nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 26px rgb(57 208 216 / 25%)}
+.nav-cta{padding:9px 18px;border-radius:999px;background:linear-gradient(120deg,var(--brand),var(--brand-2));color:var(--on-brand)!important;font-weight:700;font-size:14px;transition:transform .2s var(--ease),box-shadow .2s}
+.nav-cta:hover{transform:translateY(-2px);box-shadow:0 10px 26px var(--glow)}
 .menu-btn{display:none;background:none;border:0;color:var(--fg);cursor:pointer;padding:8px}
+.nav-tools{display:flex;align-items:center;gap:6px}
 
 /* ---- hero ---- */
 .hero{padding:104px 0 88px;text-align:center}
@@ -42,7 +43,7 @@ header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);backgroun
 
 /* ---- CTA 區 ---- */
 .cta{margin:40px 0}
-.cta-box{background:linear-gradient(120deg,rgb(57 208 216 / 12%),rgb(108 123 255 / 12%));border:1px solid var(--line-hi);border-radius:26px;padding:56px 32px;text-align:center}
+.cta-box{background:linear-gradient(120deg,var(--brand-tint),var(--brand-2-tint));border:1px solid var(--line-hi);border-radius:26px;padding:56px 32px;text-align:center}
 .cta-box h2{font-size:clamp(26px,4vw,38px);font-weight:800;margin-bottom:14px}
 .cta-box p{color:var(--muted);max-width:520px;margin:0 auto 30px}
 
@@ -77,7 +78,7 @@ footer{border-top:1px solid var(--line);padding:46px 0 40px;margin-top:40px}
   .nav-links{
     position:absolute;top:68px;left:0;right:0;
     flex-direction:column;gap:0;align-items:stretch;
-    background:#0b0e16;
+    background:var(--menu-bg);
     border-bottom:1px solid var(--line-hi);
     box-shadow:0 18px 40px rgb(0 0 0 / 55%);
     padding:6px 24px 18px;
