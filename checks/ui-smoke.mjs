@@ -87,14 +87,16 @@ async (page) => {
     ok('E2 佔位連結有 toast 回饋', toastShown);
   }
 
-  // ── F. QR code 有渲染（canvas 152×152） ───────────────────
+  // ── F. QR code 有渲染（canvas 或 img，取較大者；不同瀏覽器顯示不同） ──
   const qr = await page.evaluate(() => {
-    const c = document.querySelector('#qr canvas');
-    if (!c) return null;
-    const r = c.getBoundingClientRect();
-    return { w: Math.round(r.width), h: Math.round(r.height) };
+    let best = { w: 0, h: 0, tag: null };
+    document.querySelectorAll('#qr canvas, #qr img').forEach(n => {
+      const r = n.getBoundingClientRect();
+      if (r.width > best.w) best = { w: Math.round(r.width), h: Math.round(r.height), tag: n.tagName };
+    });
+    return best;
   });
-  ok('F1 QR canvas 已渲染', qr && qr.w >= 100 && qr.h >= 100, JSON.stringify(qr));
+  ok('F1 QR 已渲染', qr.w >= 100 && qr.h >= 100, JSON.stringify(qr));
 
   // ── G. 分享 / 複製 函式存在 ───────────────────────────────
   const fns = await page.evaluate(() => ({ s: typeof window.shareSite, c: typeof window.copyLink }));
@@ -120,4 +122,4 @@ async (page) => {
     failed: failed.map(r => `${r.test}${r.detail ? ' (' + r.detail + ')' : ''}`),
     results,
   };
-};
+}
