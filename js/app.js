@@ -22,6 +22,7 @@
     text: config.SHARE_TEXT,
     toast,
     qrEl: document.getElementById('qr'),
+    qrLibUrl: config.QR_LIB_URL,
   }).init();
 
   CW.toast = toast; // 供除錯 / 測試取用

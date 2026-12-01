@@ -13,6 +13,8 @@ CW.config = Object.freeze({
   SHARE_TEXT: '芯睿 CoreWise 數位工作室',
   /** 產品沒有自己的封面時使用的固定封面(與 css/components.css 的 .cover 預設同一張) */
   DEFAULT_COVER: 'assets/cover-default.svg',
+  /** QR 函式庫(CDN)。捲到分享區附近才載入,不拖慢首屏 */
+  QR_LIB_URL: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
   /** 主題:預設護眼(eye);可切換 dark。使用者選擇存在 localStorage[THEME_KEY] */
   THEME_KEY: 'cw-theme',
   DEFAULT_THEME: 'eye',
