@@ -36,3 +36,6 @@ python -m http.server 8080
 - [docs/DESIGN.md](docs/DESIGN.md) — UIUX 設計規範（配色／按鈕／封面／動態）
 - [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) — 程式架構（CSS 分層、JS OOP）
 - [AGENTS.md](AGENTS.md) — 協作與 E2E 自檢流程
+
+## 產品
+- 盧恩占卜 Rune — https://corewise.me/rune/ （repo: [corewisetw/rune](https://github.com/corewisetw/rune)）

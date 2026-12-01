@@ -12,6 +12,16 @@
 
 ---
 
+## 🔗 產品站點
+| 產品 | Repo | 網址 |
+|---|---|---|
+| 芯睿官網（本 repo） | `corewisetw/corewisetw.github.io` | https://corewise.me/ |
+| 盧恩占卜 | `corewisetw/rune` | https://corewise.me/rune/ |
+
+子路徑產品是各自獨立的 repo + Pages；改產品不在本 repo。官網只放產品卡連結。
+
+---
+
 ## 🚦 強制工作流（每次改動都走這五步，不准跳）
 
 ```

@@ -92,6 +92,7 @@ app.js(組裝)
 - 推 `main` 即由 GitHub Pages 發布(`.nojekyll` 已關閉 Jekyll 處理)。
 - 目前網址:https://corewise.me/(自訂網域已啟用;`CNAME` 檔由 GitHub 管理,請勿刪除)
 - DNS 在 Cloudflare:根網域 4 筆 A(`185.199.108–111.153`)+ `www` CNAME → `corewisetw.github.io`,**全部灰雲(DNS only)**。橘雲(Proxied)會讓 GitHub 無法發憑證、並可能造成重新導向迴圈。
+- **產品頁是獨立 repo,掛在子路徑**:盧恩占卜 = `corewisetw/rune`(開 GitHub Pages)→ 自動出現在 `https://corewise.me/rune/`。專案頁會自動掛在組織網域底下,**不要**在 `rune` repo 另設 CNAME,也**不要**用 Cloudflare 重新導向做(見下)。新增產品照同樣做法:建 `corewisetw/<名稱>` repo、開 Pages,再把產品卡 `href` 指到 `https://corewise.me/<名稱>/`。產品頁需用 `<base href="/<名稱>/">` 或相對路徑,資源才不會跑出子路徑。
 - 站台網址只在 `js/config.js` 的 `SITE_URL`(QR / 分享 / 複製)與 index.html 的官方網站連結;換網域時一併改。
 
 ## 6. 效能設計(已落實,改動時請維持)
