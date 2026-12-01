@@ -2,7 +2,7 @@
 
 芯睿 CoreWise 數位工作室官方網站 — 一頁式入口，展示並連結工作室底下的各個產品。
 
-🔗 **線上網址**：https://corewisetw.github.io
+🔗 **線上網址**：https://corewise.me
 
 ## 技術
 

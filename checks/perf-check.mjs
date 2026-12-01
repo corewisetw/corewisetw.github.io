@@ -2,7 +2,7 @@
 // 跑法:node pool-run.mjs checks/perf-check.mjs   (預設測線上站;本機測試改 SITE)
 // 回傳 { pass, summary, failed[], metrics }。紅線:LongTask<100ms、CLS<0.1、LCP<2500ms、FPS>=40、同步阻塞腳本=0。
 async (page) => {
-  const SITE = 'https://corewisetw.github.io/';
+  const SITE = 'https://corewise.me/';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
 

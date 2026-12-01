@@ -8,7 +8,7 @@
 
 這是純靜態單頁網站（`index.html` 只放標記，CSS 在 `css/`、JS class 在 `js/`，無建置），部署在 GitHub Pages：
 - Repo：`corewisetw/corewisetw.github.io`，推 `main` 根目錄即自動發布。
-- 線上：https://corewisetw.github.io/
+- 線上：https://corewise.me/（`corewisetw.github.io`、`www`、`http` 都會自動導向這裡；DNS 在 Cloudflare，**記錄必須是灰雲 DNS only**）
 
 ---
 
@@ -66,7 +66,7 @@ node pool-run.mjs checks/perf-check.mjs
 紅線：Long Task < 100ms、CLS < 0.1、LCP < 2500ms、FPS ≥ 40、**同步阻塞腳本 = 0**（新增 `<script src>` 一律加 `defer`）。超標就修，不准說完成。
 
 ### 人工補看（截圖）：自動化測不到的「美感 / 一致性」
-開 https://corewisetw.github.io/ ，桌面 + 手機各掃一遍：
+開 https://corewise.me/ ，桌面 + 手機各掃一遍：
 - [ ] 按鈕風格一致（主要=漸層、次要=玻璃感；**沒有突兀外框、沒有看不見的文字**）。
 - [ ] 間距、對齊、視覺層級順眼；hover / :active / 點擊漣漪都有反應。
 - [ ] 文案正確、沒有佔位殘留（除非刻意保留並有 toast）。

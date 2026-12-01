@@ -6,7 +6,7 @@
 // 預設測線上站；要測本機改下面 SITE 即可。
 // 回傳 { pass, summary, failed[], results[] }；pass=false 代表有問題要修，不准說「完成」。
 async (page) => {
-  const SITE = 'https://corewisetw.github.io/';
+  const SITE = 'https://corewise.me/';
   const results = [];
   const ok = (test, pass, detail) => results.push({ test, pass: !!pass, detail });
 
