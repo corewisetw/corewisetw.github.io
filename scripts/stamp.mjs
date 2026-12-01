@@ -1,24 +1,42 @@
-// 為 index.html 內的 css/ js/ 資源網址加上內容雜湊版本號(?v=xxxxxxxx)。
-// 為什麼:GitHub Pages 對每個檔案各自快取 10 分鐘,新 index.html 可能配到舊的 .js/.css(版本錯位)。
+// 為資源網址加上「內容雜湊版本號」(?v=xxxxxxxx),解決 CDN / 瀏覽器快取造成新舊版錯位。
+// 為什麼:GitHub Pages 對每個檔案各自快取 10 分鐘,新 index.html 可能配到舊的 .js/.css/.svg。
 // 內容一變 → 版本號一變 → 網址就是新的 → 一定抓新檔。沒變則版本號不變,可持續吃快取。
-// 跑法:node scripts/stamp.mjs   (改完 css/ 或 js/ 之後、commit 之前;AGENTS.md 流程第 2 步)
+// 處理三層(順序很重要,因為上層的雜湊包含下層寫入的版本號):
+//   1) css/*.css 與 js/config.js 內引用的圖片 assets/xxx(url("../assets/..")、'assets/..')
+//   2) index.html 內的 data-cover="assets/.."
+//   3) index.html 內的 css/ js/ 網址(此時 css/js 內容已含最新圖片版本號)
+// 跑法:node scripts/stamp.mjs   (改過 css/ js/ assets/ 之後、commit 之前;AGENTS.md 流程第 2 步)
 import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
-const walk = d => readdirSync(d).flatMap(n => { const p = join(d, n); return statSync(p).isDirectory() ? walk(p) : [p]; });
 const hash = f => createHash('sha1').update(readFileSync(f)).digest('hex').slice(0, 8);
-
-const file = join(root, 'index.html');
-let html = readFileSync(file, 'utf8');
 let changed = 0;
-html = html.replace(/(href|src)="((?:css|js)\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g, (m, attr, path) => {
-  const v = hash(join(root, path));
-  const next = `${attr}="${path}?v=${v}"`;
-  if (next !== m) changed++;
-  return next;
-});
-writeFileSync(file, html);
+
+function rewrite(file, regex, build) {
+  const src = readFileSync(file, 'utf8');
+  const out = src.replace(regex, (...m) => { const r = build(...m); if (r !== m[0]) changed++; return r; });
+  if (out !== src) writeFileSync(file, out);
+}
+
+// 1) css / js/config.js 內的圖片
+const cssDir = join(root, 'css');
+for (const f of readdirSync(cssDir).filter(n => n.endsWith('.css'))) {
+  rewrite(join(cssDir, f), /url\("((?:\.\.\/)?)(assets\/[^"?]+)(?:\?v=[0-9a-f]+)?"\)/g,
+    (m, up, path) => `url("${up}${path}?v=${hash(join(root, path))}")`);
+}
+rewrite(join(root, 'js', 'config.js'), /'(assets\/[^'?]+)(?:\?v=[0-9a-f]+)?'/g,
+  (m, path) => `'${path}?v=${hash(join(root, path))}'`);
+
+// 2) index.html 的 data-cover
+const index = join(root, 'index.html');
+rewrite(index, /data-cover="(assets\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
+  (m, path) => `data-cover="${path}?v=${hash(join(root, path))}"`);
+
+// 3) index.html 的 css/ js/
+rewrite(index, /(href|src)="((?:css|js)\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
+  (m, attr, path) => `${attr}="${path}?v=${hash(join(root, path))}"`);
+
 console.log(`stamp: ${changed} 個資源網址已更新版本號`);

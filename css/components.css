@@ -36,7 +36,7 @@
 /* 封面:預設就是「固定封面」(assets/cover-default.svg)——產品沒有自己的封面時自動套用。
    產品有自己的封面:在 <a class="pcard" data-cover="assets/covers/xxx.jpg"> 指定,ProductCover.js 會覆蓋。
    需要特製底色(如盧恩):加一個 .cover-xxx 修飾類覆蓋 background。 */
-.cover{aspect-ratio:16/10;position:relative;display:grid;place-items:center;overflow:hidden;background:#0c1522 url("../assets/cover-default.svg") center/cover no-repeat;filter:var(--cover-filter)}
+.cover{aspect-ratio:16/10;position:relative;display:grid;place-items:center;overflow:hidden;background:#0c1522 url("../assets/cover-default.svg?v=0701702b") center/cover no-repeat;filter:var(--cover-filter)}
 .cover-rune{background:radial-gradient(130% 120% at 30% 20%,#1b2f44,#0c1522)}
 .cover .emoji{font-size:48px;filter:drop-shadow(0 6px 18px var(--shadow));transition:transform .4s var(--ease)}
 .pcard:hover .cover .emoji{transform:scale(1.12) rotate(-4deg)}

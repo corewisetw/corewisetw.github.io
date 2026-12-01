@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 400" preserveAspectRatio="xMidYMid slice">
-  <!-- 芯睿 CoreWise 固定封面:產品沒有自己的封面時自動套用。改這張 = 改全站預設封面。 -->
+  <!-- 芯睿 CoreWise 固定封面:產品沒有自己的封面時自動套用。改這張 = 改全站預設封面。中央刻意留空(卡片會在上面放符號)。 -->
   <defs>
     <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
       <stop offset="0" stop-color="#14202f"/><stop offset="1" stop-color="#0b111b"/>
@@ -21,9 +21,10 @@
   <rect width="640" height="400" fill="url(#grid)"/>
   <rect width="640" height="400" fill="url(#glowA)"/>
   <rect width="640" height="400" fill="url(#glowB)"/>
-  <g transform="translate(320 200)" opacity=".9">
-    <path d="M0-74l64 37v74L0 74-64 37v-74z" fill="none" stroke="url(#lg)" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M0-44l38 22v44L0 44-38 22v-44z" fill="none" stroke="url(#lg)" stroke-opacity=".45" stroke-width="2" stroke-linejoin="round"/>
-    <circle r="15" fill="url(#lg)"/>
+  <!-- 品牌六角形只當角落裝飾(大、淡、被裁切),中央留空給卡片上的符號(盧恩 ᚠ / ✦ / ◈),避免兩個圖形疊在一起 -->
+  <g fill="none" stroke="url(#lg)" stroke-linejoin="round">
+    <path transform="translate(560 330) scale(2.6)" d="M0-74l64 37v74L0 74-64 37v-74z" stroke-width="1.6" stroke-opacity=".28"/>
+    <path transform="translate(560 330) scale(1.6)" d="M0-74l64 37v74L0 74-64 37v-74z" stroke-width="1.4" stroke-opacity=".2"/>
+    <path transform="translate(70 60) scale(.9)" d="M0-74l64 37v74L0 74-64 37v-74z" stroke-width="2" stroke-opacity=".3"/>
   </g>
 </svg>
