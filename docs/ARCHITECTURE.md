@@ -8,17 +8,18 @@
 ```
 index.html            只放標記(HTML),沒有內嵌 CSS / JS
 css/
-  tokens.css          設計變數(顏色/圓角/尺寸/緩動)—— 唯一來源
+  tokens.css          設計變數(顏色/圓角/尺寸/緩動;四個主題)—— 唯一來源
   base.css            reset、body、捲軸、連結、.wrap、背景光暈
   layout.css          導覽、hero、section、格線、CTA、分享區、footer、RWD 斷點
-  components.css      可重用元件:按鈕、卡片、徽章、soc、QR、Toast、漣漪、reveal
+  components.css      可重用元件:按鈕、卡片、徽章、soc、QR、Toast、漣漪、reveal、主題選單
+  a11y.css            無障礙主題的非顏色規則(大字、底線、關動態、粗 focus);最後載入
 js/
   config.js           全站設定(網址、文案、預設封面)
   Toast.js            class Toast
   ScrollReveal.js     class ScrollReveal
   RippleEffect.js     class RippleEffect
   MobileNav.js        class MobileNav
-  ThemeManager.js     class ThemeManager(護眼/深色切換 + 記住)
+  ThemeManager.js     class ThemeManager(四主題下拉 + 記住 + 鍵盤)
   ShareManager.js     class ShareManager(QR + 分享 + 複製)
   ProductCover.js     class ProductCover(封面 + fallback)
   PlaceholderGuard.js class PlaceholderGuard(href="#" 守門)
@@ -30,7 +31,7 @@ docs/                      DESIGN.md、ARCHITECTURE.md
 
 ## 2. CSS 分層與載入順序
 
-`tokens → base → layout → components`(`index.html` 已按此順序引入,**不要調換**)。
+`tokens → base → layout → components → a11y`(`index.html` 已按此順序引入,**不要調換**)。
 
 | 層 | 放什麼 | 判斷法 |
 |---|---|---|
@@ -78,6 +79,7 @@ app.js(組裝)
 | 我想… | 改這裡 |
 |---|---|
 | 換主色 / 圓角 / 護眼或深色色票 | `css/tokens.css`(兩個主題區塊各一份) |
+| 新增/調整主題 | tokens.css 加一個 `:root[data-theme="xxx"]` 區塊(**全部 token 都要給**)、ThemeManager.THEMES、index.html 選單與 head 防閃爍、smoke K/O 的主題清單 |
 | 換預設主題 | `js/config.js` → `DEFAULT_THEME`(並同步 index.html `<head>` 的 inline 預設值) |
 | 換站台網址(QR/分享) | `js/config.js` → `SITE_URL` |
 | 換預設封面 | 換 `assets/cover-default.svg` |

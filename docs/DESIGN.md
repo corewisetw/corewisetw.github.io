@@ -5,8 +5,18 @@
 
 ## 1. 配色與主題(護眼 / 深色)
 
-站台有兩套主題,由 `<html data-theme="eye|dark">` 切換,**預設護眼**;導覽列的「護眼」鈕可切到深色,選擇會記在 localStorage(`cw-theme`)。
-兩套的色值都只定義在 [`css/tokens.css`](../css/tokens.css),其他 CSS / HTML **不准寫死色碼**,一律 `var(--token)`(例外:QR 白底、背景光暈色相)。
+站台有**四個主題**,由 `<html data-theme="eye|light|dark|a11y">` 切換,**預設護眼**。導覽列右上角的下拉選單可切換,選擇會記在 localStorage(`cw-theme`)。
+
+| 主題 | data-theme | 特色 | 對比門檻 |
+|---|---|---|---|
+| 護眼(預設) | `eye` | 暖灰底、米白字、低飽和、光暈弱化 | 文字 ≥ 4.5:1 |
+| 亮色 | `light` | 淡底深字,品牌色加深(青 `#0a7279`) | 文字 ≥ 4.5:1 |
+| 深色 | `dark` | 原本的青藍霓虹 | 文字 ≥ 4.5:1 |
+| 無障礙 | `a11y` | 黑底白字黃重點、**文字 ≥ 7:1(AAA)**、18px 大字、連結一律底線、框線加粗、粗 focus、**關閉所有動態與背景裝飾**、漸層文字改實色 | 文字 ≥ 7:1 |
+
+色值只定義在 [`css/tokens.css`](../css/tokens.css)(四個主題各一區塊);無障礙的「非顏色」規則在 [`css/a11y.css`](../css/a11y.css)。
+其他 CSS / HTML **不准寫死色碼**,一律 `var(--token)`(例外:QR 白底、背景光暈色相、選單色票示意 `.theme-swatch`)。
+**新增任何會因主題而變的顏色(含陰影、半透明白/黑),先加 token 到四個主題**,否則亮色主題會出現看不見的元素。
 
 ### 護眼模式設計原則
 - 暖灰底(`#1c1b18`)+ 米白字(`#efe9db`),不用純黑純白,降低刺眼對比與藍光。
@@ -17,7 +27,7 @@
   - 狀態用「形狀」補強:徽章 `上線中`=實心底+實線框+●,`即將推出`=透明底+虛線框;主按鈕=亮色實心,次按鈕=暗底+外框。
   - 以上由 `checks/ui-smoke.mjs` 的 **K1 / K2** 自動驗證;新增顏色後請重跑。
 
-以下色票為**深色(dark)**主題的對照;護眼主題的對應值見 tokens.css。
+以下色票為**深色(dark)**主題的對照;其他主題的對應值見 tokens.css。
 
 | Token | 色值 | 用途 |
 |---|---|---|
@@ -94,6 +104,8 @@
 - 聯絡信箱唯一:`corewise.me@gmail.com`(改信箱請同步 `index.html` 內所有 `mailto:`,smoke J1 會驗)。
 
 ## 8. 無障礙
+- 提供專屬「無障礙」主題(見第 1 節),另所有主題都有可見的鍵盤 `:focus-visible` 外框。
+- 主題選單:鍵盤可操作(Enter 開啟、↑↓ 移動、Esc 關閉並回到按鈕),`aria-haspopup / aria-expanded / role=menuitemradio / aria-checked`。
 - 純圖示按鈕必有 `aria-label`;漢堡鈕維護 `aria-expanded`。
 - Toast 為 `role="status" aria-live="polite"`。
 - 文字對比:淺字配深底、彩色底配深字(見第 1 節規則)。
