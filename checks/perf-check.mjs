@@ -14,7 +14,8 @@ async (page) => {
   });
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(SITE, { waitUntil: 'load' });
+  // 加時間戳避開瀏覽器自己的 HTTP 快取(池瀏覽器會吃舊頁面,導致量到舊版)
+  await page.goto(SITE + '?cb=' + Date.now(), { waitUntil: 'load' });
   await page.waitForTimeout(1500);
 
   const m = await page.evaluate(async () => {

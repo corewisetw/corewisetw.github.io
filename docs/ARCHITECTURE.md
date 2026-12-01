@@ -101,5 +101,6 @@ app.js(組裝)
 | 動畫 | 只用 `transform` / `opacity`;`will-change` 只給光暈 | 停在 Composite 層,不觸發 Reflow |
 | 字型 | Noto Sans TC 400/700/900 + Sora 700/800,`display=swap`、`preconnect` | 少載用不到的字重 |
 | 無障礙動態 | 尊重 `prefers-reduced-motion` | 同時降低動畫負擔 |
+| 快取一致性 | `scripts/stamp.mjs` 在 css/js 網址加內容雜湊 `?v=` | Pages 逐檔快取 10 分鐘,避免新 HTML 配舊 JS |
 
 量測:`checks/perf-check.mjs`(LCP / CLS / Long Task / FPS / 請求數 / 阻塞腳本)。

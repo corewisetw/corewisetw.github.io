@@ -16,7 +16,7 @@
 
 ```
 1. 改程式（標記 `index.html` / 樣式 `css/` / 行為 `js/`，依 ARCHITECTURE 分層）
-2. commit（Conventional Commits，一次一事）
+2. **`node scripts/stamp.mjs`**（改過 css/ 或 js/ 就要跑：更新資源網址版本號，避免 CDN 快取造成新舊版錯位）→ commit（Conventional Commits，一次一事）
 3. git push origin main          ← 觸發 Pages 重建
 4. 等 Pages 建好 → 開瀏覽器跑自檢（下方）
 5. 自檢全綠才回報「完成」；有紅 → 修 → 回到第 1 步
@@ -75,6 +75,9 @@ node pool-run.mjs checks/perf-check.mjs
 ---
 
 ## 🧩 常見坑（踩過的，別再踩）
+
+- **改了 `css/` 或 `js/` 一定要跑 `node scripts/stamp.mjs`**：Pages 對每個檔案各自快取 10 分鐘，不加版本號會出現「新 HTML + 舊 JS」的錯位（曾讓 QR 變空白）。
+- **自檢看到「舊版」≠ 沒部署**：Pages CDN 快取最長 10 分鐘，BrowserPool 瀏覽器自己也會吃快取（`deliveryType:"cache"`）。檢查腳本已用 `?cb=時間戳` 繞過；手動驗證時也請加 query 或強制重新整理，別因為看到舊頁面就誤判部署失敗。
 
 - **`<button>` 當按鈕用一定要重置預設**：`.btn` 已有 `border:0;background:none;font-family:inherit;appearance:none`。新增任何 `<button>` 樣式，先確認沒有灰底 `rgb(240,240,240)` 與 `outset` 外框。
 - **動畫用漸進增強**：`.reveal` 只在 `html.js` 時隱藏；JS 沒載入也要能看到內容。

@@ -17,7 +17,8 @@ async (page) => {
   page.on('pageerror', e => jsErrors.push(e.message));
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  await page.goto(SITE, { waitUntil: 'load' });
+  // 加時間戳避開瀏覽器自己的 HTTP 快取(池瀏覽器會吃舊頁面)
+  await page.goto(SITE + '?cb=' + Date.now(), { waitUntil: 'load' });
   await page.waitForTimeout(1300); // 等字型 / reveal / QR
 
   // ── A. 無 JS 錯誤、標題正確 ───────────────────────────────
@@ -89,7 +90,8 @@ async (page) => {
 
   // ── F. QR code 有渲染（canvas 或 img，取較大者；不同瀏覽器顯示不同） ──
   await page.evaluate(() => document.getElementById('share').scrollIntoView());
-  await page.waitForTimeout(1500); // QR 函式庫是捲到才載入
+  // QR 函式庫是延後載入(近視窗或載入後 3 秒保底),所以「等它出現」而不是睡固定時間
+  await page.waitForFunction(() => document.querySelector('#qr canvas, #qr img'), null, { timeout: 10000 }).catch(() => {});
   const qr = await page.evaluate(() => {
     let best = { w: 0, h: 0, tag: null };
     document.querySelectorAll('#qr canvas, #qr img').forEach(n => {
