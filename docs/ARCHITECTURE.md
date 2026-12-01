@@ -90,3 +90,16 @@ app.js(組裝)
 - 推 `main` 即由 GitHub Pages 發布(`.nojekyll` 已關閉 Jekyll 處理)。
 - 目前網址:https://corewisetw.github.io/
 - 自訂網域 `corewise.me`:DNS 生效後新增根目錄 `CNAME` 檔(內容 `corewise.me`),並把 `js/config.js` 的 `SITE_URL` 改為 `https://corewise.me/`。
+
+## 6. 效能設計(已落實,改動時請維持)
+
+| 項目 | 做法 | 為什麼 |
+|---|---|---|
+| 腳本載入 | 所有 `<script src>` 皆 `defer`(維持順序、不阻塞解析) | 首屏不被 JS 卡住(同步阻塞腳本 11 → 0) |
+| QR 函式庫 | `ShareManager` 動態載入:分享區離視窗 400px 內,或載入後 3 秒(先到者) | 首屏少一個第三方請求;3 秒保底因為背景分頁不觸發 IntersectionObserver |
+| 背景光暈 | `radial-gradient` 漸層到透明,**不用 `filter:blur`** | 全螢幕固定元素的即時模糊很吃 GPU;視覺幾乎相同 |
+| 動畫 | 只用 `transform` / `opacity`;`will-change` 只給光暈 | 停在 Composite 層,不觸發 Reflow |
+| 字型 | Noto Sans TC 400/700/900 + Sora 700/800,`display=swap`、`preconnect` | 少載用不到的字重 |
+| 無障礙動態 | 尊重 `prefers-reduced-motion` | 同時降低動畫負擔 |
+
+量測:`checks/perf-check.mjs`(LCP / CLS / Long Task / FPS / 請求數 / 阻塞腳本)。

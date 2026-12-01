@@ -55,6 +55,13 @@ node pool-run.mjs checks/ui-smoke.mjs
 > `import { chromium } from 'playwright'` → `const b = await chromium.launch(); const p = await b.newPage();`
 > 把 `checks/ui-smoke.mjs` 匯出的 `async (page)=>{}` 丟進去跑即可。腳本本身不綁 pool。
 
+### 效能自檢（每次改完也要跑）
+```bash
+node pool-run.mjs checks/perf-check.mjs
+# 期望： {"pass":true,"summary":"效能達標", ...metrics}
+```
+紅線：Long Task < 100ms、CLS < 0.1、LCP < 2500ms、FPS ≥ 40、**同步阻塞腳本 = 0**（新增 `<script src>` 一律加 `defer`）。超標就修，不准說完成。
+
 ### 人工補看（截圖）：自動化測不到的「美感 / 一致性」
 開 https://corewisetw.github.io/ ，桌面 + 手機各掃一遍：
 - [ ] 按鈕風格一致（主要=漸層、次要=玻璃感；**沒有突兀外框、沒有看不見的文字**）。
@@ -74,6 +81,7 @@ node pool-run.mjs checks/ui-smoke.mjs
 - **佔位連結**用 `href="#"`，由頁尾 JS 統一攔截跳 toast，不要讓它死跳頁頂。
 - 新增產品：複製產品區 `.pcard` 卡片，改 emoji / 標題 / 說明 / `href` / 徽章；有封面圖加 `data-cover`，沒有就自動用固定封面。
 - **顏色一律用 `var(--token)`，不要寫死色碼**（否則護眼/深色切換會漏掉那一塊）；新增顏色先進 `css/tokens.css` 兩個主題，再跑自檢 K。
+- **效能守則**：腳本一律 `defer`；第三方函式庫要「用到才載入」（見 ShareManager 的 QR）；不要在全螢幕固定元素上用 `filter:blur`/大面積即時濾鏡；動畫只用 `transform`/`opacity`；字型只載用到的字重。
 - **不要寫 inline `onclick` / 內嵌 `<style>`**：行為放 `js/` class、樣式放 `css/`。
 
 ---

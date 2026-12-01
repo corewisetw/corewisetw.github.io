@@ -88,6 +88,8 @@ async (page) => {
   }
 
   // ── F. QR code 有渲染（canvas 或 img，取較大者；不同瀏覽器顯示不同） ──
+  await page.evaluate(() => document.getElementById('share').scrollIntoView());
+  await page.waitForTimeout(1500); // QR 函式庫是捲到才載入
   const qr = await page.evaluate(() => {
     let best = { w: 0, h: 0, tag: null };
     document.querySelectorAll('#qr canvas, #qr img').forEach(n => {
