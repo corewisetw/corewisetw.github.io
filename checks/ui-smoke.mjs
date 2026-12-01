@@ -49,7 +49,7 @@ async (page) => {
         else if (href.startsWith('#') && href !== '#') broken = !document.getElementById(href.slice(1)); // 錨點不存在
         // href="#" 視為佔位，交由 JS 攔截（另測），不算壞
       } else { // button
-        broken = !(el.getAttribute('onclick') || el.onclick); // 按鈕要有行為
+        broken = !(el.getAttribute('data-action') || el.getAttribute('onclick') || el.onclick); // 按鈕要有行為(data-action 由 js/ 的 class 綁定)
       }
       const dead = visible && (s.pointerEvents === 'none'); // 看得到卻點不到
       out.push({ tag: el.tagName, txt: (el.textContent || el.getAttribute('aria-label') || '').trim().slice(0, 12), href, visible, broken, dead });
@@ -99,8 +99,16 @@ async (page) => {
   ok('F1 QR 已渲染', qr.w >= 100 && qr.h >= 100, JSON.stringify(qr));
 
   // ── G. 分享 / 複製 函式存在 ───────────────────────────────
-  const fns = await page.evaluate(() => ({ s: typeof window.shareSite, c: typeof window.copyLink }));
-  ok('G1 分享/複製函式存在', fns.s === 'function' && fns.c === 'function', JSON.stringify(fns));
+  const fns = await page.evaluate(() => ({ share: typeof (window.CW && CW.share && CW.share.share), copy: typeof (window.CW && CW.share && CW.share.copy) }));
+  ok('G1 分享/複製(CW.share)存在', fns.share === 'function' && fns.copy === 'function', JSON.stringify(fns));
+
+  // ── I. 固定封面:每張產品卡都有封面圖(預設封面或自訂),沒破圖 ──
+  const covers = await page.evaluate(() => [...document.querySelectorAll('.pcard .cover')].map(c => getComputedStyle(c).backgroundImage));
+  ok('I1 每張產品卡都有封面', covers.length > 0 && covers.every(b => b && b !== 'none' && b.includes('url(')), JSON.stringify(covers.map(b => b.slice(0, 50))));
+
+  // ── J. 聯絡信箱正確(單一官方信箱) ──
+  const mails = await page.evaluate(() => [...document.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href')));
+  ok('J1 信箱皆為 corewise.me@gmail.com', mails.length > 0 && mails.every(m => m === 'mailto:corewise.me@gmail.com'), mails.join(','));
 
   // ── H. 手機漢堡選單：顯示、可展開、連結可見 ────────────────
   await page.setViewportSize({ width: 375, height: 812 });
