@@ -1,0 +1,46 @@
+/* ============================================================
+   base.css — 全域重置與元素預設
+   reset、html/body、捲軸、選取色、連結、標題、版心(.wrap)、背景光暈(orbs)。
+   「每一頁都會用到、不屬於任何單一元件」的東西放這裡。
+   依賴:tokens.css(必須先載入)。
+   ============================================================ */
+*{box-sizing:border-box}
+
+html{scroll-behavior:smooth;scrollbar-width:thin;scrollbar-color:#4a5775 transparent}
+
+/* 捲軸樣式 (WebKit) */
+::-webkit-scrollbar{width:12px;height:12px}
+::-webkit-scrollbar-track{background:var(--bg-soft)}
+::-webkit-scrollbar-thumb{background:linear-gradient(var(--brand),var(--brand-2));border:3px solid var(--bg-soft);border-radius:999px;background-clip:padding-box}
+::-webkit-scrollbar-thumb:hover{background:linear-gradient(180deg,#5de0e6,#8591ff);border:3px solid var(--bg-soft);border-radius:999px;background-clip:padding-box}
+::-webkit-scrollbar-corner{background:var(--bg-soft)}
+
+::selection{background:rgb(57 208 216 / 32%);color:#fff}
+
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--fg);
+  font-family:"Noto Sans TC",system-ui,-apple-system,"Segoe UI",sans-serif;
+  line-height:1.7;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+a{color:inherit;text-decoration:none}
+h1,h2,h3{font-family:"Sora","Noto Sans TC",sans-serif;line-height:1.2;letter-spacing:-.01em;margin:0}
+section{position:relative}
+
+/* 版心:內容置中、兩側留白 */
+.wrap{max-width:var(--maxw);margin:0 auto;padding:0 24px}
+/* 內容層(疊在背景光暈之上) */
+.page{position:relative;z-index:1}
+
+/* ---- 背景光暈 orbs(固定在視窗、不吃點擊) ---- */
+.bg-orbs{position:fixed;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+.orb{position:absolute;border-radius:50%;filter:blur(70px);opacity:.5;will-change:transform}
+.orb.a{width:46vw;height:46vw;left:-10vw;top:-12vw;background:radial-gradient(circle,rgba(57,208,216,.55),transparent 65%);animation:float1 22s var(--ease) infinite alternate}
+.orb.b{width:40vw;height:40vw;right:-12vw;top:10vh;background:radial-gradient(circle,rgba(108,123,255,.5),transparent 65%);animation:float2 26s var(--ease) infinite alternate}
+.orb.c{width:34vw;height:34vw;left:30vw;bottom:-14vw;background:radial-gradient(circle,rgba(232,195,122,.28),transparent 65%);animation:float1 30s var(--ease) infinite alternate}
+@keyframes float1{to{transform:translate3d(6%,8%,0) scale(1.1)}}
+@keyframes float2{to{transform:translate3d(-7%,-6%,0) scale(1.08)}}
+@media (prefers-reduced-motion:reduce){.orb{animation:none}}
