@@ -12,15 +12,16 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Sora:wght@700;800&display=swap" rel="stylesheet" />
 <script>
-  /* 先於首次繪製設定 js 與主題,避免閃爍。預設護眼(eye);使用者選擇存在 localStorage。 */
+  /* 先於首次繪製設定 js 與主題,避免閃爍。預設護眼(eye);可選 light/dark/a11y;使用者選擇存在 localStorage。 */
   document.documentElement.classList.add('js');
-  try { var t = localStorage.getItem('cw-theme'); document.documentElement.dataset.theme = (t === 'dark' || t === 'eye') ? t : 'eye'; }
+  try { var t = localStorage.getItem('cw-theme'); document.documentElement.dataset.theme = (t === 'dark' || t === 'light' || t === 'a11y' || t === 'eye') ? t : 'eye'; }
   catch (e) { document.documentElement.dataset.theme = 'eye'; }
 </script>
-<link rel="stylesheet" href="css/tokens.css?v=8e122d33" />
-<link rel="stylesheet" href="css/base.css?v=0cafbaf2" />
-<link rel="stylesheet" href="css/layout.css?v=6477d8e7" />
-<link rel="stylesheet" href="css/components.css?v=19538e34" />
+<link rel="stylesheet" href="css/tokens.css?v=a649fe4d" />
+<link rel="stylesheet" href="css/base.css?v=cc2c5114" />
+<link rel="stylesheet" href="css/layout.css?v=44e40d37" />
+<link rel="stylesheet" href="css/components.css?v=ae974f23" />
+<link rel="stylesheet" href="css/a11y.css?v=246a5460" />
 </head>
 <body>
 
@@ -49,10 +50,30 @@
         <a href="#contact" class="nav-cta">合作洽談</a>
       </nav>
       <div class="nav-tools">
-        <button class="theme-btn" type="button" data-action="theme" aria-pressed="true" aria-label="切換護眼模式" title="切換護眼 / 深色模式">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-          <span class="theme-label">護眼</span>
-        </button>
+        <div class="theme-switch">
+          <button class="theme-btn" type="button" data-action="theme" aria-haspopup="true" aria-expanded="false" aria-controls="themeMenu" aria-label="切換主題">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span class="theme-label">護眼</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
+          </button>
+          <div class="theme-menu" id="themeMenu" role="menu" aria-label="主題" hidden>
+            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="true" data-action="theme-set" data-theme-value="eye">
+              <span class="theme-swatch" data-t="eye" aria-hidden="true"></span>
+              <span>護眼<small>暖灰柔和・預設</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            </button>
+            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-action="theme-set" data-theme-value="light">
+              <span class="theme-swatch" data-t="light" aria-hidden="true"></span>
+              <span>亮色<small>淡底深字</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            </button>
+            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-action="theme-set" data-theme-value="dark">
+              <span class="theme-swatch" data-t="dark" aria-hidden="true"></span>
+              <span>深色<small>青藍霓虹</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            </button>
+            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-action="theme-set" data-theme-value="a11y">
+              <span class="theme-swatch" data-t="a11y" aria-hidden="true"></span>
+              <span>無障礙<small>高對比・大字・無動態</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
+            </button>
+          </div>
+        </div>
       <button class="menu-btn" aria-label="選單" aria-expanded="false" data-action="menu">
         <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
       </button>
@@ -102,7 +123,7 @@
       <div class="grid">
 
         <!-- 真實產品：盧恩占卜 -->
-        <a class="pcard live reveal" href="#" data-product="rune">
+        <a class="pcard live reveal" href="https://corewise.me/rune" data-product="rune">
           <span class="badge live">● 上線中</span>
           <div class="cover"><span class="emoji">ᚠ</span></div>
           <div class="pbody">
@@ -226,7 +247,7 @@
         <div class="foot-links">
           <div class="foot-col">
             <h4>產品</h4>
-            <a href="#">盧恩占卜 Rune</a>
+            <a href="https://corewise.me/rune">盧恩占卜 Rune</a>
             <a href="#products">全部作品</a>
           </div>
           <div class="foot-col">
@@ -254,12 +275,12 @@
 
 </div>
 
-<script defer src="js/config.js?v=845eaef3"></script>
+<script defer src="js/config.js?v=92d04428"></script>
 <script defer src="js/Toast.js?v=6e25ae63"></script>
 <script defer src="js/ScrollReveal.js?v=3118877c"></script>
 <script defer src="js/RippleEffect.js?v=305b65a1"></script>
 <script defer src="js/MobileNav.js?v=25ebbb51"></script>
-<script defer src="js/ThemeManager.js?v=9d82cd61"></script>
+<script defer src="js/ThemeManager.js?v=b982ae9a"></script>
 <script defer src="js/ShareManager.js?v=462e91ab"></script>
 <script defer src="js/ProductCover.js?v=8160c368"></script>
 <script defer src="js/PlaceholderGuard.js?v=3b7e1153"></script>

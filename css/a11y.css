@@ -1,0 +1,56 @@
+/* ============================================================
+   a11y.css — 無障礙主題(data-theme="a11y")的「行為 / 排版」覆蓋
+   顏色已在 tokens.css 的 a11y 區塊(高對比黑白黃)。這裡處理顏色以外的無障礙需求:
+   大字、連結底線、粗框與粗 focus、關閉所有動態與裝飾、實色取代漸層文字。
+   只在 <html data-theme="a11y"> 生效,不影響其他主題。載入順序:最後(要能覆蓋)。
+   ============================================================ */
+
+/* 1) 關閉動態:動畫、轉場、背景光暈、進場、漣漪、smooth scroll 全部停用 */
+html[data-theme="a11y"]{scroll-behavior:auto}
+html[data-theme="a11y"] *,
+html[data-theme="a11y"] *::before,
+html[data-theme="a11y"] *::after{animation:none!important;transition:none!important}
+html[data-theme="a11y"] .bg-orbs,
+html[data-theme="a11y"] .ripple{display:none!important}
+html.js[data-theme="a11y"] .reveal{opacity:1!important;transform:none!important}
+
+/* 2) 大字:內文與說明文字放大(基準 18px) */
+html[data-theme="a11y"] body{font-size:18px}
+html[data-theme="a11y"] .hero p.lead,
+html[data-theme="a11y"] .sec-head p,
+html[data-theme="a11y"] .vcard p,
+html[data-theme="a11y"] .pcard p,
+html[data-theme="a11y"] .cta-box p,
+html[data-theme="a11y"] .share-info p{font-size:18px}
+html[data-theme="a11y"] .nav-links a,
+html[data-theme="a11y"] .foot-col a{font-size:17px}
+html[data-theme="a11y"] .ptag,
+html[data-theme="a11y"] .badge,
+html[data-theme="a11y"] .stat .l,
+html[data-theme="a11y"] .copy,
+html[data-theme="a11y"] .share-url{font-size:14px}
+html[data-theme="a11y"] .btn{font-size:17px;padding:16px 28px}
+
+/* 3) 連結一律有底線(不只靠顏色辨識) */
+html[data-theme="a11y"] .nav-links a:not(.nav-cta),
+html[data-theme="a11y"] .foot-col a,
+html[data-theme="a11y"] .copy a{text-decoration:underline;text-underline-offset:4px;text-decoration-thickness:2px}
+
+/* 4) 框線加粗,元件邊界清楚 */
+html[data-theme="a11y"] .pcard,
+html[data-theme="a11y"] .vcard,
+html[data-theme="a11y"] .share-box,
+html[data-theme="a11y"] .cta-box,
+html[data-theme="a11y"] .btn-ghost,
+html[data-theme="a11y"] .soc,
+html[data-theme="a11y"] .theme-btn,
+html[data-theme="a11y"] .badge{border-width:2px}
+
+/* 5) 漸層文字改實色(漸層文字在低視力/高對比模式易讀性差) */
+html[data-theme="a11y"] .hero h1 .grad,
+html[data-theme="a11y"] .stat .n{background:none;-webkit-background-clip:initial;background-clip:initial;color:var(--brand)}
+html[data-theme="a11y"] .btn-primary,
+html[data-theme="a11y"] .nav-cta{background:var(--brand);color:var(--on-brand)}
+
+/* 6) 更明顯的鍵盤 focus */
+html[data-theme="a11y"] :focus-visible{outline:4px solid var(--brand)!important;outline-offset:3px}

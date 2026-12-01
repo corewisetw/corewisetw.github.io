@@ -12,6 +12,7 @@ header.nav{position:sticky;top:0;z-index:50;backdrop-filter:blur(14px);backgroun
 .nav-in{display:flex;align-items:center;justify-content:space-between;height:68px}
 .brand{display:flex;align-items:center;gap:11px;font-family:"Sora",sans-serif;font-weight:800;font-size:19px;letter-spacing:.02em}
 .brand .en{color:var(--muted);font-weight:700}
+.brand span{white-space:nowrap}
 .logo{width:32px;height:32px;flex:none}
 .nav-links{display:flex;gap:28px;align-items:center}
 .nav-links a{color:var(--muted);font-size:15px;font-weight:500;transition:color .2s}
@@ -75,12 +76,15 @@ footer{border-top:1px solid var(--line);padding:46px 0 40px;margin-top:40px}
 }
 @media (max-width:640px){
   .menu-btn{display:block}
+  /* 窄螢幕:主題鈕只留圖示+箭頭(目前主題仍在 aria-label 與選單勾選),把空間還給品牌名 */
+  .theme-label{display:none}
+  .theme-btn{padding:0 11px;gap:5px}
   .nav-links{
     position:absolute;top:68px;left:0;right:0;
     flex-direction:column;gap:0;align-items:stretch;
     background:var(--menu-bg);
     border-bottom:1px solid var(--line-hi);
-    box-shadow:0 18px 40px rgb(0 0 0 / 55%);
+    box-shadow:0 18px 40px var(--shadow);
     padding:6px 24px 18px;
     transform:translateY(-10px);opacity:0;pointer-events:none;
     transition:opacity .22s var(--ease),transform .22s var(--ease);

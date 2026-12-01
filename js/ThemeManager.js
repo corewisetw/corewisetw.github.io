@@ -1,27 +1,36 @@
 /* ============================================================
-   ThemeManager — 護眼 / 深色 主題切換
-   職責:在 <html data-theme="eye|dark"> 間切換、記住選擇(localStorage)、同步按鈕狀態與提示。
-   顏色全在 css/tokens.css;本 class 只改 data-theme,不碰任何色碼。
-   防閃爍:index.html <head> 內有一小段 inline script 在首次繪製前先設好 data-theme。
-   HTML 需要:[data-action="theme"] 按鈕(內含 .theme-label)。
+   ThemeManager — 主題切換(護眼 / 亮色 / 深色 / 無障礙)
+   職責:設定 <html data-theme>、記住選擇(localStorage)、管理下拉選單(開關、鍵盤、ARIA)。
+   顏色全在 css/tokens.css、無障礙行為在 css/a11y.css;本 class 只改 data-theme,不碰任何色碼。
+   防閃爍:index.html <head> 的 inline script 會在首次繪製前先套用已存的主題。
+   HTML 需要:[data-action="theme"] 按鈕(含 .theme-label)、#themeMenu、
+              [data-action="theme-set"][data-theme-value] 選項。
+   鍵盤:Enter/Space 開啟;↑↓ 移動;Esc 關閉並回到按鈕;點外面關閉。
    用法:new CW.ThemeManager({ root, key, defaultTheme, toast }).init()
    ============================================================ */
 window.CW = window.CW || {};
 
 CW.ThemeManager = class ThemeManager {
-  static THEMES = { eye: '護眼', dark: '深色' };
+  static THEMES = { eye: '護眼', light: '亮色', dark: '深色', a11y: '無障礙' };
 
   constructor({ root, key, defaultTheme, toast }) {
     this.root = root;
     this.key = key;
     this.defaultTheme = defaultTheme;
     this.toast = toast;
-    this.buttons = [...document.querySelectorAll('[data-action="theme"]')];
+    this.btn = document.querySelector('[data-action="theme"]');
+    this.menu = document.getElementById('themeMenu');
+    this.opts = [...document.querySelectorAll('[data-action="theme-set"]')];
   }
 
   init() {
     this._apply(this.current());
-    this.buttons.forEach(b => b.addEventListener('click', () => this.toggle()));
+    this.btn.addEventListener('click', () => this._toggleMenu());
+    this.opts.forEach(o => o.addEventListener('click', () => this.set(o.dataset.themeValue)));
+    document.addEventListener('click', e => {
+      if (this._isOpen() && !this.btn.parentElement.contains(e.target)) this._closeMenu();
+    });
+    this.btn.parentElement.addEventListener('keydown', e => this._onKey(e));
     return this;
   }
 
@@ -30,25 +39,49 @@ CW.ThemeManager = class ThemeManager {
     return CW.ThemeManager.THEMES[t] ? t : this.defaultTheme;
   }
 
-  toggle() {
-    const next = this.current() === 'eye' ? 'dark' : 'eye';
-    this._apply(next);
-    this._save(next);
-    if (this.toast) this.toast.show(`已切換為${CW.ThemeManager.THEMES[next]}模式`);
+  set(theme) {
+    if (!CW.ThemeManager.THEMES[theme]) return;
+    this._apply(theme);
+    this._save(theme);
+    this._closeMenu(true);
+    if (this.toast) this.toast.show(`已切換為「${CW.ThemeManager.THEMES[theme]}」模式`);
   }
 
   _apply(theme) {
     this.root.dataset.theme = theme;
-    const isEye = theme === 'eye';
-    this.buttons.forEach(b => {
-      b.setAttribute('aria-pressed', String(isEye));            // 護眼開啟中 = pressed
-      b.setAttribute('aria-label', isEye ? '護眼模式已開啟,點擊切換為深色' : '深色模式,點擊切換為護眼');
-      const label = b.querySelector('.theme-label');
-      if (label) label.textContent = CW.ThemeManager.THEMES[theme];
-    });
+    this.btn.querySelector('.theme-label').textContent = CW.ThemeManager.THEMES[theme];
+    this.btn.setAttribute('aria-label', `切換主題(目前:${CW.ThemeManager.THEMES[theme]})`);
+    this.opts.forEach(o => o.setAttribute('aria-checked', String(o.dataset.themeValue === theme)));
   }
 
   _save(theme) {
     try { localStorage.setItem(this.key, theme); } catch (e) { /* 隱私模式:不記住即可 */ }
+  }
+
+  _isOpen() { return !this.menu.hidden; }
+
+  _toggleMenu() { this._isOpen() ? this._closeMenu() : this._openMenu(); }
+
+  _openMenu() {
+    this.menu.hidden = false;
+    this.btn.setAttribute('aria-expanded', 'true');
+    const cur = this.opts.find(o => o.getAttribute('aria-checked') === 'true') || this.opts[0];
+    cur.focus();
+  }
+
+  _closeMenu(returnFocus = false) {
+    this.menu.hidden = true;
+    this.btn.setAttribute('aria-expanded', 'false');
+    if (returnFocus) this.btn.focus();
+  }
+
+  _onKey(e) {
+    if (e.key === 'Escape' && this._isOpen()) { e.preventDefault(); this._closeMenu(true); return; }
+    if (!this._isOpen() || (e.key !== 'ArrowDown' && e.key !== 'ArrowUp')) return;
+    e.preventDefault();
+    const i = this.opts.indexOf(document.activeElement);
+    const n = this.opts.length;
+    const next = e.key === 'ArrowDown' ? (i + 1) % n : (i - 1 + n) % n;
+    this.opts[next].focus();
   }
 };

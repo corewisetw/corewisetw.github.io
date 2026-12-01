@@ -27,6 +27,8 @@ body{
   overflow-x:hidden;
 }
 a{color:inherit;text-decoration:none}
+/* 鍵盤操作可見的 focus 外框(所有主題;a11y 主題另有加粗版,見 a11y.css) */
+:focus-visible{outline:2px solid var(--brand);outline-offset:3px;border-radius:6px}
 h1,h2,h3{font-family:"Sora","Noto Sans TC",sans-serif;line-height:1.2;letter-spacing:-.01em;margin:0}
 section{position:relative}
 
