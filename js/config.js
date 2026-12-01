@@ -7,7 +7,7 @@ window.CW = window.CW || {};
 
 CW.config = Object.freeze({
   /** 站台對外網址:QR code、分享、複製連結都用這個 */
-  SITE_URL: 'https://corewisetw.github.io/',
+  SITE_URL: 'https://corewise.me/',
   /** 分享面板的標題 / 文案 */
   SHARE_TITLE: '芯睿 CoreWise',
   SHARE_TEXT: '芯睿 CoreWise 數位工作室',
