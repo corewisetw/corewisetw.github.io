@@ -2,7 +2,11 @@
 
 > **給所有 AI / session 的一句話規則：改完程式碼，一定要自己開瀏覽器做 E2E / UIUX 自檢，全綠才算「完成」。不要讓使用者幫你抓跑版、死連結、按鈕不一致。**
 
-這是純靜態單頁網站（`index.html`，無建置、無相依），部署在 GitHub Pages：
+## 📚 先讀這兩份再動手
+- [`docs/DESIGN.md`](docs/DESIGN.md) — 配色、按鈕、卡片、固定封面、動態規範
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) — CSS 分層、JS 的 OOP class、怎麼新增功能
+
+這是純靜態單頁網站（`index.html` 只放標記，CSS 在 `css/`、JS class 在 `js/`，無建置），部署在 GitHub Pages：
 - Repo：`corewisetw/corewisetw.github.io`，推 `main` 根目錄即自動發布。
 - 線上：https://corewisetw.github.io/
 
@@ -11,7 +15,7 @@
 ## 🚦 強制工作流（每次改動都走這五步，不准跳）
 
 ```
-1. 改 index.html
+1. 改程式（標記 `index.html` / 樣式 `css/` / 行為 `js/`，依 ARCHITECTURE 分層）
 2. commit（Conventional Commits，一次一事）
 3. git push origin main          ← 觸發 Pages 重建
 4. 等 Pages 建好 → 開瀏覽器跑自檢（下方）
@@ -42,6 +46,8 @@ node pool-run.mjs checks/ui-smoke.mjs
 | F | QR code canvas 有渲染 | 分享功能 |
 | G | 分享 / 複製 函式存在 | 分享功能 |
 | H | 手機漢堡選單可展開、連結可見 | 行動版導覽 |
+| I | 每張產品卡都有封面（沒封面就是固定封面） | 封面不留白 |
+| J | 所有 mailto 都是 corewise.me@gmail.com | 聯絡資訊一致 |
 
 > standalone 版（沒有 BrowserPool 時）：在本 repo `npm i -D playwright`，另寫一支 `node` 入口
 > `import { chromium } from 'playwright'` → `const b = await chromium.launch(); const p = await b.newPage();`
@@ -64,7 +70,8 @@ node pool-run.mjs checks/ui-smoke.mjs
 - **`<button>` 當按鈕用一定要重置預設**：`.btn` 已有 `border:0;background:none;font-family:inherit;appearance:none`。新增任何 `<button>` 樣式，先確認沒有灰底 `rgb(240,240,240)` 與 `outset` 外框。
 - **動畫用漸進增強**：`.reveal` 只在 `html.js` 時隱藏；JS 沒載入也要能看到內容。
 - **佔位連結**用 `href="#"`，由頁尾 JS 統一攔截跳 toast，不要讓它死跳頁頂。
-- 新增產品：複製產品區 `.pcard` 卡片，改 emoji / 標題 / 說明 / `href` / 徽章。
+- 新增產品：複製產品區 `.pcard` 卡片，改 emoji / 標題 / 說明 / `href` / 徽章；有封面圖加 `data-cover`，沒有就自動用固定封面。
+- **不要寫 inline `onclick` / 內嵌 `<style>`**：行為放 `js/` class、樣式放 `css/`。
 
 ---
 

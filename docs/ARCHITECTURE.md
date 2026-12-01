@@ -1,0 +1,89 @@
+# ARCHITECTURE.md — 程式架構(CSS / JS 的 OOP 與分層)
+
+> 給新同事 / 新 AI:**找東西、加功能前先讀這份**。純靜態、**無建置、無相依**(除了 QR 的 CDN 小函式庫)。
+> 規範對齊 rune-divination 的 `css/components/*`、`js/services/*` 做法:一支檔案一個職責。
+
+## 1. 目錄地圖
+
+```
+index.html            只放標記(HTML),沒有內嵌 CSS / JS
+css/
+  tokens.css          設計變數(顏色/圓角/尺寸/緩動)—— 唯一來源
+  base.css            reset、body、捲軸、連結、.wrap、背景光暈
+  layout.css          導覽、hero、section、格線、CTA、分享區、footer、RWD 斷點
+  components.css      可重用元件:按鈕、卡片、徽章、soc、QR、Toast、漣漪、reveal
+js/
+  config.js           全站設定(網址、文案、預設封面)
+  Toast.js            class Toast
+  ScrollReveal.js     class ScrollReveal
+  RippleEffect.js     class RippleEffect
+  MobileNav.js        class MobileNav
+  ShareManager.js     class ShareManager(QR + 分享 + 複製)
+  ProductCover.js     class ProductCover(封面 + fallback)
+  PlaceholderGuard.js class PlaceholderGuard(href="#" 守門)
+  app.js              組裝入口:new 各 class 並 init()
+assets/cover-default.svg   固定封面
+checks/ui-smoke.mjs        E2E / UIUX 自檢
+docs/                      DESIGN.md、ARCHITECTURE.md
+```
+
+## 2. CSS 分層與載入順序
+
+`tokens → base → layout → components`(`index.html` 已按此順序引入,**不要調換**)。
+
+| 層 | 放什麼 | 判斷法 |
+|---|---|---|
+| tokens | 只有 `:root` 變數 | 要改「值」 |
+| base | 元素選擇器、全域 | 每頁都要、不屬於任何元件 |
+| layout | 區塊專屬位置/排版、RWD | 「這個區塊怎麼擺」 |
+| components | 可重複使用的外觀 | 「這個東西長怎樣」,可在別處再用 |
+
+命名:BEM-ish 的扁平 class(`.pcard` / `.pcard.live` / `.btn-primary`),不寫過深的選擇器鏈。
+**不要在 CSS 寫死色碼**,一律 `var(--token)`(例外:SVG 內部漸層)。
+
+## 3. JS 的 OOP 設計
+
+**原則:一個 class 只做一件事(單一職責);依賴由外部傳入(建構子注入);由 `app.js` 組裝。**
+採「傳統 script + 全域命名空間 `CW`」,所以直接雙擊 `index.html` 也能跑,不需要 server / bundler。
+
+```
+app.js(組裝)
+  ├─ Toast            顯示訊息            ← 被 ShareManager / PlaceholderGuard 注入使用
+  ├─ MobileNav        漢堡選單開合
+  ├─ ScrollReveal     捲動進場
+  ├─ RippleEffect     點擊漣漪
+  ├─ ProductCover     產品封面 + fallback
+  ├─ PlaceholderGuard 佔位連結 → toast        (依賴 Toast)
+  └─ ShareManager     QR / 分享 / 複製        (依賴 Toast;用全域 QRCode)
+```
+
+每個 class 的慣例:
+- `constructor(依賴/選項)`:只存參數,**不碰 DOM 副作用**。
+- `init()`:綁事件、渲染,**回傳 `this`** 方便串接。
+- 私有方法用底線前綴(`_apply`)。
+- 檔頭註解寫清楚:職責、需要的 HTML、用法。
+- 不使用 inline `onclick`;按鈕用 `data-action="…"`,由 class 綁定。
+
+### 新增一個功能(SOP)
+1. 在 `js/` 新增 `Xxx.js`,寫 `CW.Xxx = class Xxx {…}`(照上面慣例)。
+2. `index.html` 底部 `<script src="js/Xxx.js">` 加在 `app.js` **之前**。
+3. `app.js` 裡 `new CW.Xxx(...).init()`。
+4. 設定值放 `js/config.js`,不要寫死在 class 裡。
+5. 在 `checks/ui-smoke.mjs` 加一條斷言,跑到全綠再 commit(見 `AGENTS.md`)。
+
+## 4. 常見修改對照
+
+| 我想… | 改這裡 |
+|---|---|
+| 換主色 / 圓角 | `css/tokens.css` |
+| 換站台網址(QR/分享) | `js/config.js` → `SITE_URL` |
+| 換預設封面 | 換 `assets/cover-default.svg` |
+| 新增產品 | 複製 `index.html` 的 `.pcard`,改字;有封面圖加 `data-cover` |
+| 換 IG / 產品連結 | 把對應 `href="#"` 改成真網址(PlaceholderGuard 自動放行) |
+| 改聯絡信箱 | `index.html` 內所有 `mailto:`(smoke J1 會驗) |
+| 新增 RWD 規則 | `css/layout.css` 最底部的 860 / 640 斷點內 |
+
+## 5. 部署與網域
+- 推 `main` 即由 GitHub Pages 發布(`.nojekyll` 已關閉 Jekyll 處理)。
+- 目前網址:https://corewisetw.github.io/
+- 自訂網域 `corewise.me`:DNS 生效後新增根目錄 `CNAME` 檔(內容 `corewise.me`),並把 `js/config.js` 的 `SITE_URL` 改為 `https://corewise.me/`。
