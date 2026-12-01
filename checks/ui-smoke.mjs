@@ -122,7 +122,7 @@ async (page) => {
       return .2126*c[0] + .7152*c[1] + .0722*c[2]; };
     const ratio = (a,b) => { const [x,y] = [lum(a),lum(b)].sort((p,q)=>q-p); return (x+.05)/(y+.05); };
     const out = {};
-    for (const theme of ['eye', 'dark']) {
+    for (const theme of ['eye', 'light', 'dark', 'a11y']) {
       root.dataset.theme = theme;
       const v = n => getComputedStyle(root).getPropertyValue(n);
       const t = {};
@@ -141,25 +141,54 @@ async (page) => {
     root.dataset.theme = 'eye';
     return out;
   });
-  for (const theme of ['eye', 'dark']) {
-    const low = Object.entries(themeReport[theme].text).filter(([, r]) => r < 4.5).map(([k, r]) => k + '=' + r.toFixed(2));
-    ok(`K1 ${theme} 文字對比皆 ≥ 4.5`, low.length === 0, low.join(', '));
+  for (const theme of ['eye', 'light', 'dark', 'a11y']) {
+    const min = theme === 'a11y' ? 7 : 4.5; // 無障礙主題要求 AAA(7:1)
+    const low = Object.entries(themeReport[theme].text).filter(([, r]) => r < min).map(([k, r]) => k + '=' + r.toFixed(2));
+    ok(`K1 ${theme} 文字對比皆 ≥ ${theme === 'a11y' ? 7 : 4.5}`, low.length === 0, low.join(', '));
     const flat = Object.entries(themeReport[theme].layers).filter(([, r]) => r < 1.05).map(([k, r]) => k + '=' + r.toFixed(2));
     ok(`K2 ${theme} 背景層級亮度可辨(灰階)`, flat.length === 0, flat.join(', '));
   }
 
-  // ── L. 主題切換鈕:預設護眼、可切換、會記住 ──
-  const themeBtn = page.locator('.theme-btn').first();
-  const t0 = await page.evaluate(() => document.documentElement.dataset.theme);
-  await themeBtn.click();
-  await page.waitForTimeout(150);
-  const t1 = await page.evaluate(() => ({ th: document.documentElement.dataset.theme, saved: localStorage.getItem('cw-theme'), pressed: document.querySelector('.theme-btn').getAttribute('aria-pressed') }));
-  await themeBtn.click();
-  await page.waitForTimeout(150);
-  const t2 = await page.evaluate(() => ({ th: document.documentElement.dataset.theme, saved: localStorage.getItem('cw-theme') }));
-  ok('L1 預設為護眼模式', t0 === 'eye', t0);
-  ok('L2 切換鈕可切到深色並記住', t1.th === 'dark' && t1.saved === 'dark' && t1.pressed === 'false', JSON.stringify(t1));
-  ok('L3 再按一次回到護眼', t2.th === 'eye' && t2.saved === 'eye', JSON.stringify(t2));
+  // ── L. 主題下拉:預設護眼、可選四種、會記住、鍵盤可操作 ──
+  const themeState = () => page.evaluate(() => ({ th: document.documentElement.dataset.theme, saved: localStorage.getItem('cw-theme'), exp: document.querySelector('.theme-btn').getAttribute('aria-expanded'), menuHidden: document.getElementById('themeMenu').hidden, label: document.querySelector('.theme-label').textContent }));
+  const pick = async (t) => { await page.locator('.theme-btn').click(); await page.waitForTimeout(120); await page.locator(`[data-theme-value="${t}"]`).click(); await page.waitForTimeout(150); };
+  await page.evaluate(() => localStorage.removeItem('cw-theme'));
+  const t0 = await themeState();
+  ok('L1 預設為護眼模式', t0.th === 'eye' && t0.label === '護眼', JSON.stringify(t0));
+  await page.locator('.theme-btn').click(); await page.waitForTimeout(120);
+  const open = await themeState();
+  ok('L2 點按鈕展開四個選項', open.exp === 'true' && !open.menuHidden && (await page.locator('.theme-opt').count()) === 4, JSON.stringify(open));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(120);
+  const esc = await themeState();
+  ok('L3 Esc 可關閉選單', esc.exp === 'false' && esc.menuHidden, JSON.stringify(esc));
+  const seen = {};
+  for (const t of ['light', 'dark', 'a11y', 'eye']) { await pick(t); const st = await themeState(); seen[t] = st.th === t && st.saved === t && st.menuHidden; }
+  ok('L4 四個主題皆可切換並記住', Object.values(seen).every(Boolean), JSON.stringify(seen));
+
+  // ── M. 無障礙主題:光暈關閉、連結有底線、字放大、按鈕仍可見 ──
+  await pick('a11y');
+  const a11y = await page.evaluate(() => {
+    const cs = (sel, p) => getComputedStyle(document.querySelector(sel))[p];
+    return { orbs: cs('.bg-orbs', 'display'), underline: cs('.foot-col a', 'textDecorationLine'), fs: parseFloat(cs('body', 'fontSize')), anim: cs('.btn', 'transitionDuration') };
+  });
+  ok('M1 a11y:無背景裝飾、連結底線、字 ≥ 18px、無轉場', a11y.orbs === 'none' && a11y.underline.includes('underline') && a11y.fs >= 18 && parseFloat(a11y.anim) === 0, JSON.stringify(a11y));
+  await pick('eye');
+
+  // ── O. 四個主題 × 手機寬度:無橫向溢出、品牌名不折行(a11y 放大字最容易跑版) ──
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.waitForTimeout(200);
+  const rwd = {};
+  for (const t of ['eye', 'light', 'dark', 'a11y']) {
+    rwd[t] = await page.evaluate(th => { document.documentElement.dataset.theme = th; const b = document.querySelector('header .brand').getBoundingClientRect(); return { over: document.documentElement.scrollWidth - document.documentElement.clientWidth, brandH: Math.round(b.height) }; }, t);
+  }
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'eye'; });
+  await page.setViewportSize({ width: 1280, height: 900 });
+  await page.waitForTimeout(200);
+  ok('O1 四主題手機寬度:無溢出、品牌名單行', Object.values(rwd).every(r => r.over <= 1 && r.brandH <= 40), JSON.stringify(rwd));
+
+  // ── N. 盧恩占卜綁定 corewise.me/rune ──
+  const runeLinks = await page.evaluate(() => [...document.querySelectorAll('a[href*="/rune"]')].map(a => a.href));
+  ok('N1 盧恩卡片與頁尾連到 https://corewise.me/rune', runeLinks.length >= 2 && runeLinks.every(h => h === 'https://corewise.me/rune'), runeLinks.join(','));
 
   // ── H. 手機漢堡選單：顯示、可展開、連結可見 ────────────────
   await page.setViewportSize({ width: 375, height: 812 });
