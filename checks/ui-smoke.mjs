@@ -186,9 +186,9 @@ async (page) => {
   await page.waitForTimeout(200);
   ok('O1 四主題手機寬度:無溢出、品牌名單行', Object.values(rwd).every(r => r.over <= 1 && r.brandH <= 40), JSON.stringify(rwd));
 
-  // ── N. 盧恩占卜綁定 corewise.me/rune ──
-  const runeLinks = await page.evaluate(() => [...document.querySelectorAll('a[href*="/rune"]')].map(a => a.href));
-  ok('N1 盧恩卡片與頁尾連到 https://corewise.me/rune', runeLinks.length >= 2 && runeLinks.every(h => h === 'https://corewise.me/rune'), runeLinks.join(','));
+  // ── N. 盧恩占卜連到 rune-ai.corewise.me（舊的 corewise.me/rune 已下線，由 Cloudflare 301 轉過去，站內不再連舊網址）──
+  const runeLinks = await page.evaluate(() => [...document.querySelectorAll('a[href*="rune"]')].map(a => a.href).filter(h => /rune/i.test(new URL(h).pathname + new URL(h).hostname)));
+  ok('N1 盧恩卡片與頁尾連到 https://rune-ai.corewise.me/', runeLinks.length >= 2 && runeLinks.every(h => h === 'https://rune-ai.corewise.me/'), runeLinks.join(','));
 
   // ── H. 手機漢堡選單：顯示、可展開、連結可見 ────────────────
   await page.setViewportSize({ width: 375, height: 812 });

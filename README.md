@@ -38,4 +38,4 @@ python -m http.server 8080
 - [AGENTS.md](AGENTS.md) — 協作與 E2E 自檢流程
 
 ## 產品
-- 盧恩占卜 Rune — https://corewise.me/rune/ （repo: [corewisetw/rune](https://github.com/corewisetw/rune)）
+- 盧恩占卜 Rune — https://rune-ai.corewise.me/ （repo: [corewisetw/rune-ai](https://github.com/corewisetw/rune-ai)；舊的 corewise.me/rune/ 已 301 轉過去）

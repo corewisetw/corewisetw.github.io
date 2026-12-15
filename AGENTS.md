@@ -8,7 +8,7 @@
 
 這是純靜態單頁網站（`index.html` 只放標記，CSS 在 `css/`、JS class 在 `js/`，無建置），部署在 GitHub Pages：
 - Repo：`corewisetw/corewisetw.github.io`，推 `main` 根目錄即自動發布。
-- 線上：https://corewise.me/（`corewisetw.github.io`、`www`、`http` 都會自動導向這裡；DNS 在 Cloudflare，**記錄必須是灰雲 DNS only**）
+- 線上：https://corewise.me/（`corewisetw.github.io`、`www`、`http` 都會自動導向這裡；DNS 在 Cloudflare，根網域 4 筆 A 目前是**橘雲（Proxied）**、SSL/TLS 模式 **完整**，用來把舊的 `corewise.me/rune/*` 301 轉到盧恩占卜新站；`www` 仍是灰雲。詳見 `docs/ARCHITECTURE.md` §5）
 
 ---
 
@@ -16,7 +16,7 @@
 | 產品 | Repo | 網址 |
 |---|---|---|
 | 芯睿官網（本 repo） | `corewisetw/corewisetw.github.io` | https://corewise.me/ |
-| 盧恩占卜 | `corewisetw/rune` | https://corewise.me/rune/ |
+| 盧恩占卜 | `corewisetw/rune-ai` | https://rune-ai.corewise.me/ （舊 `corewise.me/rune/` 已 301 轉過去） |
 
 子路徑產品是各自獨立的 repo + Pages；改產品不在本 repo。官網只放產品卡連結。
 
@@ -61,7 +61,7 @@ node pool-run.mjs checks/ui-smoke.mjs
 | K | 四主題:文字對比 ≥ 4.5（a11y ≥ 7）、背景層級亮度可辨（灰階） | 護眼/亮/暗/無障礙都可讀 |
 | L | 主題下拉：預設護眼、四主題可切換並記住、Esc 關閉 | 主題功能 |
 | M | a11y 主題：無裝飾、連結底線、字 ≥18px、無轉場 | 無障礙 |
-| N | 盧恩占卜連到 https://corewise.me/rune | 產品連結 |
+| N | 盧恩占卜連到 https://rune-ai.corewise.me/ | 產品連結 |
 | O | 四主題 × 375px：無溢出、品牌名不折行 | 跑版 |
 
 > standalone 版（沒有 BrowserPool 時）：在本 repo `npm i -D playwright`，另寫一支 `node` 入口

@@ -91,8 +91,9 @@ app.js(組裝)
 ## 5. 部署與網域
 - 推 `main` 即由 GitHub Pages 發布(`.nojekyll` 已關閉 Jekyll 處理)。
 - 目前網址:https://corewise.me/(自訂網域已啟用;`CNAME` 檔由 GitHub 管理,請勿刪除)
-- DNS 在 Cloudflare:根網域 4 筆 A(`185.199.108–111.153`)+ `www` CNAME → `corewisetw.github.io`,**全部灰雲(DNS only)**。橘雲(Proxied)會讓 GitHub 無法發憑證、並可能造成重新導向迴圈。
-- **產品頁是獨立 repo,掛在子路徑**:盧恩占卜 = `corewisetw/rune`(開 GitHub Pages)→ 自動出現在 `https://corewise.me/rune/`。專案頁會自動掛在組織網域底下,**不要**在 `rune` repo 另設 CNAME,也**不要**用 Cloudflare 重新導向做(見下)。新增產品照同樣做法:建 `corewisetw/<名稱>` repo、開 Pages,再把產品卡 `href` 指到 `https://corewise.me/<名稱>/`。產品頁需用 `<base href="/<名稱>/">` 或相對路徑,資源才不會跑出子路徑。
+- DNS 在 Cloudflare:根網域 4 筆 A(`185.199.108–111.153`)目前是**橘雲(Proxied)**,`www` CNAME → `corewisetw.github.io` 維持灰雲。橘雲是為了讓 Cloudflare 重新導向規則能對 `corewise.me` 生效(見下);SSL/TLS 模式必須是**完整**(Flexible 會造成重新導向迴圈)。已知取捨:GitHub Pages 憑證自動續約要經過 Cloudflare,理論上可能失敗;完整模式不嚴格驗證來源憑證,所以即使過期站也不會壞,但要留意。
+- Cloudflare 的**「電子郵件地址遮蔽」已關閉**(`corewise.me` zone → 網路安全 → 設定)。開著會把頁面 `mailto:` 改寫成 `/cdn-cgi/l/email-protection#…` 並注入 JS,沒開 JS 的人看到 `[email protected]`,smoke J1 也會失敗。橘雲狀態下請維持關閉。
+- **盧恩占卜已搬到獨立子網域**:`https://rune-ai.corewise.me/`(repo `corewisetw/rune-ai`,Cloudflare Pages 部署)。舊的子路徑版 `corewise.me/rune/`(repo `corewisetw/rune`)已下線,由 Cloudflare 重新導向規則 `rune v1 to rune-ai (301)` 處理:`https://corewise.me/rune/*` → `https://rune-ai.corewise.me/${1}`(保留路徑與參數)。站內產品卡與頁尾直接連新網址,不再連舊網址。新增產品建議也用獨立子網域(DNS 加一筆橘雲 CNAME → Pages),產品卡 `href` 指過去。
 - 站台網址只在 `js/config.js` 的 `SITE_URL`(QR / 分享 / 複製)與 index.html 的官方網站連結;換網域時一併改。
 
 ## 6. 效能設計(已落實,改動時請維持)
