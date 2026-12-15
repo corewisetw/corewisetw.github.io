@@ -101,7 +101,7 @@
 ## 7. 文案 / 語氣
 - 繁體中文為主,英文品牌名 `CoreWise`。
 - 口吻:親切、具體、不浮誇。理念關鍵字:**用心出發**。
-- 聯絡信箱唯一:`corewise.me@gmail.com`(改信箱請同步 `index.html` 內所有 `mailto:`,smoke J1 會驗)。
+- 聯絡信箱唯一:`corewise999@corewise.me`(改信箱請同步 `index.html` 內所有 `mailto:`,smoke J1 會驗)。
 
 ## 8. 無障礙
 - 提供專屬「無障礙」主題(見第 1 節),另所有主題都有可見的鍵盤 `:focus-visible` 外框。

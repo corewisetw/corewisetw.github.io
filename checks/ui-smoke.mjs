@@ -112,7 +112,7 @@ async (page) => {
 
   // ── J. 聯絡信箱正確(單一官方信箱) ──
   const mails = await page.evaluate(() => [...document.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href')));
-  ok('J1 信箱皆為 corewise.me@gmail.com', mails.length > 0 && mails.every(m => m === 'mailto:corewise.me@gmail.com'), mails.join(','));
+  ok('J1 信箱皆為 corewise999@corewise.me', mails.length > 0 && mails.every(m => m === 'mailto:corewise999@corewise.me'), mails.join(','));
 
   // ── K. 護眼 / 深色:文字對比 ≥ 4.5、背景層級「只看亮度」也分得出(灰階可辨) ──
   const themeReport = await page.evaluate(() => {
