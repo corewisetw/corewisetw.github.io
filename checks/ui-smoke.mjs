@@ -204,6 +204,39 @@ async (page) => {
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
+  // ── T. 游標效果:流星尾巴、三角網格、聚光 ──
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto(url(), { waitUntil: 'load' });
+  await ready();
+  await page.waitForTimeout(300);
+  await page.evaluate(() => CW.director.skipIntro());
+  const busyPixels = () => page.evaluate(() => {      // 游標停留區(文字欄上方的空白)有多少非底色像素
+    const cv = CW.director.painter.canvas, q = cv.width / cv.clientWidth;
+    const d = cv.getContext('2d').getImageData(200 * q, 90 * q, 160 * q, 120 * q).data;
+    let n = 0;
+    for (let i = 0; i < d.length; i += 4) if (Math.abs(d[i] - 0x1c) + Math.abs(d[i + 1] - 0x1b) + Math.abs(d[i + 2] - 0x18) > 6) n++;
+    return n / (d.length / 4);
+  });
+  await page.mouse.move(2000, 2000);
+  await page.waitForTimeout(300);
+  const before = await busyPixels();
+  for (let i = 0; i <= 20; i++) { await page.mouse.move(200 + i * 4, 150 + (i % 2) * 6); await page.waitForTimeout(16); }
+  await page.waitForTimeout(250);
+  const during = await busyPixels();
+  ok('T1 游標附近有聚光與三角網格', during > before + .25, `${before.toFixed(2)} → ${during.toFixed(2)}`);
+  await page.evaluate(() => dispatchEvent(new MouseEvent('mouseout', { relatedTarget: null })));
+  await page.waitForTimeout(1500);
+  const after = await busyPixels();
+  ok('T2 游標離開後效果淡出', after < before + .08, `${after.toFixed(2)}`);
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(url(), { waitUntil: 'load' });
+  await ready();
+  await page.mouse.move(300, 160);
+  await page.mouse.move(320, 170);
+  await page.waitForTimeout(300);
+  ok('T3 減少動態時不啟用游標效果', await page.evaluate(() => !CW.director.stage.pointer.live));
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
   // ── K. 文字對比 ≥ 4.5(含各場景底色) ──
   const low = await page.evaluate(() => {
     const css = getComputedStyle(document.documentElement);

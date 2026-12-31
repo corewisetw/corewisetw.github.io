@@ -1,12 +1,13 @@
 /* ============================================================
    Stage — 把一幀畫出來:靜止場景、兩場景間的轉場、開場
    轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 展開下一幕。
-   用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes }).render(i, m, t, to)
+   用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer }).render(i, m, t, to)
    ============================================================ */
 window.CW = window.CW || {};
 
 CW.Stage = class Stage {
-  constructor({ painter, sky, comet, art, layout, palette, rnd, scenes }) {
+  constructor({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer }) {
+    this.pointer = pointer;
     this.p = painter;
     this.sky = sky;
     this.comet = comet;
@@ -22,10 +23,13 @@ CW.Stage = class Stage {
     const p = this.p, view = this.layout.view, { W, H } = view;
     const step = H * 1.5;
     p.begin();
+    this.pointer.tick(t);
     if (m === 0) {
       p.fill(this.scenes[i].bg);
       this.sky.stars(view, i * step, this.c.fg, t);
+      this.pointer.under(view);
       this._content(i, 1, t);
+      this.pointer.over();
       return;
     }
     const j = to ?? i + 1;
@@ -39,9 +43,11 @@ CW.Stage = class Stage {
     p.fill(bg);
     if (fold > 0) { this._content(i, fold, t); p.fill(bg, smooth(seg(m, .2, .36))); }
     if (un > 0) { this._content(j, un, t); p.fill(bg, 1 - show); }
+    this.pointer.under(view);
     this.sky.stars(view, i * step + cam, this.c.fg, t);
     this.sky.rush(view, i * step + cam, this.c.fg, Math.sin(lerp(0, Math.PI, move)));
     this.comet.draw(view, x, sy, app, this.scenes[j].accent, t, app * (1 - gone), app * (1 - gone));
+    this.pointer.over();
   }
 
   /** 開場:點雲聚成一點,再展開成首頁 */
@@ -77,11 +83,14 @@ CW.Stage = class Stage {
     const { smooth, clamp, lerp } = CW.math;
     const view = this.layout.view, g = this.p.g;
     const q = smooth(clamp(e)), [sx, sy] = this._singularity();
-    g.save();
-    g.translate(lerp(sx, view.A[k][0], q), lerp(sy, view.A[k][1], q));
+    const x = lerp(sx, view.A[k][0], q), y = lerp(sy, view.A[k][1], q);
     const z = lerp(1, view.AS[k], q);
+    g.save();
+    g.translate(x, y);
     g.scale(z, z);
+    this.p.lamp = this.pointer.lamp(view, x, y, z, view.A[k]);
     this.art.draw(this.scenes[k].art, e, t, view);
+    this.p.lamp = null;
     g.restore();
   }
 };

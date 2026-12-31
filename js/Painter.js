@@ -36,6 +36,7 @@ CW.Painter = class Painter {
     this.h = 0;
     this.dpr = 1;
     this._sprites = new Map();
+    this.lamp = null; // 聚光(CW.Pointer):{ x, y, r, k },用目前圖形的座標
   }
 
   resize(dpr) {
@@ -69,6 +70,14 @@ CW.Painter = class Painter {
     g.beginPath();
     g.arc(x, y, r, 0, CW.math.TAU);
     g.fill();
+  }
+
+  /** 圖形的點:有燈時,照到的變大變亮,其餘稍暗 */
+  litDot(x, y, r, color) {
+    const L = this.lamp;
+    if (!L) { this.dot(x, y, r, color); return; }
+    const f = Math.max(0, 1 - Math.hypot(x - L.x, y - L.y) / L.r) * L.k;
+    this.dot(x, y, r * (1 + f * 1.1), color, Math.min(1, 1 - .45 * L.k + f));
   }
 
   /** fn 裡畫的東西用加亮混色 */

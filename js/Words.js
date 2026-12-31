@@ -114,7 +114,7 @@ CW.Words = class Words {
     }
 
     p.glow(() => { for (let i = 0; i < pts.length; i += 4) { const [x, y, v, c] = pts[i]; p.halo(x, y, v * 5, c, .13); } });
-    for (const [x, y, v, c] of pts) p.dot(x, y, v, c);
+    for (const [x, y, v, c] of pts) p.litDot(x, y, v, c);
 
     /* 個別的點閃一下白光 */
     for (let i = 0; i < pts.length; i += 2) {

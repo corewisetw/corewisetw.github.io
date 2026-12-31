@@ -30,6 +30,14 @@ async (page) => {
   }), scroll);
   const fpsIdle = await fps(false);
   const fpsScroll = await fps(true);
+  await page.evaluate(() => scrollTo(0, 0));
+  await page.waitForTimeout(1200);
+  const counting = fps(false);                       // 游標效果開著、滑鼠一直動
+  for (let i = 0; i < 120; i++) {
+    await page.mouse.move(640 + Math.sin(i / 9) * 420, 450 + Math.sin(i / 5) * 260);
+    await page.waitForTimeout(25);
+  }
+  const fpsPointer = await counting;
 
   const m = await page.evaluate(() => {
     const res = performance.getEntriesByType('resource');
@@ -48,7 +56,7 @@ async (page) => {
       blocking,
     };
   });
-  Object.assign(m, { fps: fpsIdle, fpsScroll });
+  Object.assign(m, { fps: fpsIdle, fpsScroll, fpsPointer });
 
   const f = [];
   if (m.longTaskWorst >= 100) f.push(`LongTask ${m.longTaskWorst}ms ≥ 100`);
@@ -56,6 +64,7 @@ async (page) => {
   if (m.lcp >= 2500 || !m.lcp) f.push(`LCP ${m.lcp}ms ≥ 2500`);
   if (m.fps < 40) f.push(`FPS ${m.fps} < 40`);
   if (m.fpsScroll < 40) f.push(`捲動 FPS ${m.fpsScroll} < 40`);
+  if (m.fpsPointer < 40) f.push(`滑鼠移動 FPS ${m.fpsPointer} < 40`);
   if (m.blocking > 0) f.push(`同步阻塞腳本 ${m.blocking} 支(請加 defer)`);
   return { pass: f.length === 0, summary: f.length ? `${f.length} 項超標` : '效能達標', failed: f, metrics: m };
 }

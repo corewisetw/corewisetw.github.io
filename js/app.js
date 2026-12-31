@@ -25,7 +25,8 @@
   const comet = new CW.Comet(painter, rnd);
   const art = new CW.SceneArt(painter, palette, new CW.Words(painter, palette, calm, config.WORDS), config.TRIAD);
   const layout = new CW.Layout({ scenes, qr, space: document.getElementById('space'), art });
-  const stage = new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes: settings });
+  const pointer = new CW.Pointer({ painter, palette, calm }).listen();
+  const stage = new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes: settings, pointer });
   const ui = new CW.SceneUI({ scenes, qr, dots: document.getElementById('dots'), names: config.SCENE_NAMES, calm, onPick: k => director.jump(k) });
   const director = new CW.Director({ config, painter, layout, stage, ui, main: document.querySelector('main'), scenes, calm });
 
