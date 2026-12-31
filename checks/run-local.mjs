@@ -14,23 +14,24 @@ const types = { '.html': 'text/html; charset=utf-8', '.css': 'text/css', '.js': 
 const server = createServer(async (req, res) => {
   const path = normalize(decodeURIComponent(new URL(req.url, 'http://x').pathname));
   try {
-    const body = await readFile(join(root, path === '/' ? 'index.html' : path));
+    const body = await readFile(join(root, path.endsWith('/') ? path + 'index.html' : path));
     res.writeHead(200, { 'content-type': types[extname(path) || '.html'] || 'application/octet-stream' });
     res.end(body);
   } catch { res.writeHead(404); res.end(); }
 });
 await new Promise(r => server.listen(0, '127.0.0.1', r));
-globalThis.CW_SITE = `http://127.0.0.1:${server.address().port}/`;
+const origin = `http://127.0.0.1:${server.address().port}/`;
 
 const names = process.argv[2] ? [process.argv[2]] : ['ui-smoke', 'perf-check'];
 const browser = await chromium.launch();
 let ok = true;
-for (const name of names) {
+for (const [name, lang] of names.flatMap(n => [[n, ''], [n, 'en/']])) {
+  globalThis.CW_SITE = origin + lang;
   const check = (0, eval)(`(${readFileSync(join(root, 'checks', name + '.mjs'), 'utf8')}\n)`);
   const context = await browser.newContext();
   const out = await check(await context.newPage());
   delete out.results;
-  console.log(name, JSON.stringify(out, null, 1));
+  console.log(name, '/' + lang, JSON.stringify(out, null, 1));
   ok = ok && out.pass;
   await context.close();
 }

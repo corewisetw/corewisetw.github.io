@@ -8,7 +8,8 @@
 window.CW = window.CW || {};
 
 CW.SceneArt = class SceneArt {
-  constructor(painter, palette, words) {
+  constructor(painter, palette, words, triad) {
+    this.triad = triad;
     this.p = painter;
     this.c = palette;
     this.words = words;
@@ -79,10 +80,10 @@ CW.SceneArt = class SceneArt {
       g.scale(q[2], q[2]);
       this.p.dot(0, 0, R * .27 * (1 + .04 * Math.sin(t * 2 + s * 2)), [brand, brand2, gold][s]);
       g.fillStyle = bg;
-      g.font = `900 ${R * .23}px "Noto Sans TC",sans-serif`;
+      g.font = `900 ${R * (this.triad[s].length > 1 ? .17 : .23)}px "Noto Sans TC",sans-serif`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText('芯睿心'[s], 0, R * .01);
+      g.fillText(this.triad[s], 0, R * .01);
       g.restore();
     });
   }

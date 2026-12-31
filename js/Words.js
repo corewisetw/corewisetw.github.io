@@ -7,26 +7,29 @@
 window.CW = window.CW || {};
 
 CW.Words = class Words {
-  static LINES = ['有想法', '想一起做？'];
-
-  constructor(painter, palette, calm) {
+  constructor(painter, palette, calm, lines) {
+    this.lines = lines;
     this.p = painter;
     this.c = palette;
     this.calm = calm;
     this._shape = null;
     this._born = null;
     if (document.fonts) {
-      document.fonts.load('700 64px "Noto Sans TC"', CW.Words.LINES.join('')).then(() => { this._shape = null; }, () => {});
+      document.fonts.load('700 64px "Noto Sans TC"', lines.join('')).then(() => { this._shape = null; }, () => {});
     }
   }
 
   _layout({ W, H, small }) {
-    const sz = Math.min(small ? W * .187 : W * .092, H * (small ? .105 : .16)), step = sz / 34;
+    const base = Math.min(small ? W * .187 : W * .092, H * (small ? .105 : .16));
     const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true });
+    /* 最寬的一行不超過 5 個中文字寬;長句子(英文)自動縮小 */
+    x.font = `700 ${base}px "Noto Sans TC",sans-serif`;
+    const widest = Math.max(...this.lines.map(l => x.measureText(l).width));
+    const sz = base * Math.min(1, base * 5 / widest), step = sz / 34;
     c.width = Math.ceil(sz * 6.4);
     c.height = Math.ceil(sz * 1.5);
     const list = [], hash = CW.math.hash;
-    CW.Words.LINES.forEach((line, n) => {
+    this.lines.forEach((line, n) => {
       x.clearRect(0, 0, c.width, c.height);
       x.font = `700 ${sz}px "Noto Sans TC",sans-serif`;
       x.textBaseline = 'middle';
@@ -38,7 +41,7 @@ CW.Words = class Words {
           if (d[((py | 0) * c.width + (px | 0)) * 4 + 3] > 110) { pts.push([px, py]); lo = Math.min(lo, px); hi = Math.max(hi, px); }
         }
       }
-      const goldFrom = line.indexOf('？') > 0 ? sz * .2 + x.measureText('想一起做').width : 1e9;
+      const goldFrom = n ? sz * .2 + x.measureText(line.slice(0, -1)).width : 1e9;
       for (const v of pts) {
         const i = list.length;
         list.push({ x: v[0] - (lo + hi) / 2, y: v[1] - c.height / 2 + (n - .5) * sz * 1.22, side: n ? 1 : -1,

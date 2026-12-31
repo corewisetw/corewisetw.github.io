@@ -38,7 +38,7 @@ header.top nav{display:flex;gap:4px;align-items:center}
 .js.loading #skip{display:block}
 
 @media (max-width:760px){
-  header.top nav a:not(.main){display:none}
+  header.top nav a:not(.main):not(.lang){display:none}
   .js .scene,.js .scene.l,.js .scene.r{left:22px;right:22px;width:auto;top:44%;bottom:58px;justify-content:flex-start;align-items:center;text-align:center}
   .scene{gap:calc(8px * var(--f))}
 }

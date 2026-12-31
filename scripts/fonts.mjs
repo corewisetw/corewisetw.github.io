@@ -12,7 +12,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const out = join(root, 'assets', 'fonts');
 
 const stripComments = s => s.replace(/<!--[\s\S]*?-->/g, '').replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '');
-const sources = [join(root, 'index.html'), ...readdirSync(join(root, 'js')).map(f => join(root, 'js', f))];
+const sources = [join(root, 'index.html'), ...['js', join('scripts', 'i18n')].flatMap(d => readdirSync(join(root, d)).map(f => join(root, d, f)))];
 const chars = new Set();
 for (let c = 0x20; c <= 0x7e; c++) chars.add(String.fromCharCode(c)); // 整組 ASCII
 for (const f of sources) for (const c of stripComments(readFileSync(f, 'utf8'))) if (c >= ' ') chars.add(c);

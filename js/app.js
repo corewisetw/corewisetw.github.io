@@ -23,7 +23,7 @@
   const painter = new CW.Painter(document.getElementById('cv'));
   const sky = new CW.Sky(painter, rnd);
   const comet = new CW.Comet(painter, rnd);
-  const art = new CW.SceneArt(painter, palette, new CW.Words(painter, palette, calm));
+  const art = new CW.SceneArt(painter, palette, new CW.Words(painter, palette, calm, config.WORDS), config.TRIAD);
   const layout = new CW.Layout({ scenes, qr, space: document.getElementById('space') });
   const stage = new CW.Stage({ painter, sky, comet, art, layout, palette, rnd });
   const ui = new CW.SceneUI({ scenes, qr, dots: document.getElementById('dots'), names: config.SCENE_NAMES, calm, onPick: k => director.jump(k) });
@@ -36,6 +36,13 @@
   document.querySelector('[data-action="skip"]').addEventListener('click', () => director.skipIntro());
   new CW.CopyLink({ url: config.SITE_URL, out: document.getElementById('said'), ok: config.COPY_OK, fail: config.COPY_FAIL }).init();
   document.getElementById('yr').textContent = new Date().getFullYear();
+
+  /* 切換語言時停在同一個場景 */
+  const lang = document.querySelector('a.lang');
+  lang.addEventListener('click', () => {
+    const k = Math.round(director.shown);
+    lang.hash = k ? scenes[k].id : '';
+  });
 
   director.start();
 

@@ -24,7 +24,8 @@ async (page) => {
   await ready();
 
   // ── A. 基本健康 ──
-  ok('A1 標題含「芯睿」', (await page.title()).includes('芯睿'));
+  const EN = new URL(SITE).pathname.startsWith('/en/');
+  ok('A1 標題與語言正確', (await page.title()).includes('CoreWise') && await page.evaluate(() => document.documentElement.lang) === (EN ? 'en' : 'zh-Hant'));
 
   // ── E. 開場:播放中有「略過開場」,自己跑完會出現首頁;按略過立刻出現 ──
   ok('E1 開場中顯示略過鈕、導覽隱藏', await page.evaluate(() => getComputedStyle(document.getElementById('skip')).display !== 'none' && getComputedStyle(document.querySelector('header.top')).visibility === 'hidden'));
@@ -69,7 +70,7 @@ async (page) => {
     const src = document.querySelector('meta[property="og:image"]')?.content;
     if (!src) return 'no og:image';
     const u = new URL(src), img = new Image();
-    img.src = u.pathname.slice(1) + u.search; // 用本站相對路徑載,本機也測得到
+    img.src = u.pathname + u.search; // 用本站路徑載,本機也測得到
     await img.decode().catch(() => {});
     return `${img.naturalWidth}x${img.naturalHeight}`;
   });
@@ -82,7 +83,8 @@ async (page) => {
   await page.locator('[data-action="copy"]').click();
   await page.waitForTimeout(200);
   const copied = await page.evaluate(async () => ({ said: document.getElementById('said').textContent, clip: await navigator.clipboard.readText().catch(() => null) }));
-  ok('G1 複製連結有回饋、剪貼簿是官網網址', copied.said === '已複製連結' && (copied.clip === null || copied.clip === 'https://corewise.me/'), JSON.stringify(copied));
+  const want = await page.evaluate(() => ({ said: CW.config.COPY_OK, url: CW.config.SITE_URL }));
+  ok('G1 複製連結有回饋、剪貼簿是本語言的網址', copied.said === want.said && want.url === 'https://corewise.me/' + (EN ? 'en/' : '') && (copied.clip === null || copied.clip === want.url), JSON.stringify(copied));
 
   // ── F. QR ──
   const qr = await page.waitForFunction(() => { const b = document.getElementById('qr'), i = b.querySelector('img'), r = i.getBoundingClientRect(); return getComputedStyle(b).visibility === 'visible' && i.complete && i.naturalWidth === 200 && r.width >= 90 ? Math.round(r.width) : false; }, null, { timeout: 5000 }).then(h => h.jsonValue(), () => 0);
@@ -95,6 +97,21 @@ async (page) => {
     await ready();
     ok(`L #${id} 直達、不播開場`, await sceneShown(id) && await page.evaluate(() => !document.documentElement.classList.contains('loading')));
   }
+
+  // ── R. 多語系:切換鈕換到另一語言、停在同一場景;hreflang 兩邊都有 ──
+  const alternates = await page.evaluate(() => [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map(l => l.hreflang + '=' + l.href));
+  ok('R1 hreflang 有中英文', alternates.includes('zh-Hant=https://corewise.me/') && alternates.includes('en=https://corewise.me/en/'), alternates.join(' '));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(url('#about'), { waitUntil: 'load' });
+  await ready();
+  await sceneShown('about');
+  ok('R2 手機上語言切換鈕看得到', await page.locator('a.lang').isVisible());
+  await page.locator('a.lang').click();
+  await page.waitForURL(u => u.pathname.startsWith('/en/') !== EN, { timeout: 8000 }).catch(() => {});
+  await ready();
+  const switched = new URL(page.url());
+  ok('R3 切換語言後停在同一場景', switched.pathname.startsWith('/en/') !== EN && switched.hash === '#about' && await sceneShown('about'), switched.pathname + switched.hash);
+  await page.setViewportSize({ width: 1280, height: 900 });
 
   // ── B / H. 各種視窗:每個場景都放得下(不壓導覽、章節點、QR),無橫向溢出 ──
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -142,8 +159,8 @@ async (page) => {
 
   // ── P. 字型子集涵蓋頁面上所有的字(漏字就跑 node scripts/fonts.mjs) ──
   const missing = await page.evaluate(async () => {
-    const have = new Set(await (await fetch('assets/fonts/charset.txt', { cache: 'no-store' })).text());
-    const text = document.body.textContent + [...document.querySelectorAll('[aria-label],[alt]')].map(e => (e.getAttribute('aria-label') || '') + (e.getAttribute('alt') || '')).join('') + CW.config.COPY_OK + CW.config.COPY_FAIL + CW.Words.LINES.join('') + '芯睿心';
+    const have = new Set(await (await fetch('/assets/fonts/charset.txt', { cache: 'no-store' })).text());
+    const text = document.body.textContent + [...document.querySelectorAll('[aria-label],[alt]')].map(e => (e.getAttribute('aria-label') || '') + (e.getAttribute('alt') || '')).join('') + CW.config.COPY_OK + CW.config.COPY_FAIL + CW.config.WORDS.join('') + CW.config.TRIAD.join('');
     return [...new Set(text)].filter(c => c >= ' ' && !have.has(c)).join('');
   });
   ok('P1 字型子集沒有缺字', missing === '', missing);
