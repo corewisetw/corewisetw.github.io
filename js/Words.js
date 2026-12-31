@@ -48,13 +48,23 @@ CW.Words = class Words {
           col: v[0] >= goldFrom ? this.c.gold : n ? this.c.brand2 : this.c.brand, h: hash(i + 1), j: hash(i + 9999) });
       }
     });
-    return { list, sz, step, W, H };
+    let half = 0, up = 0, down = 0;
+    for (const d of list) { half = Math.max(half, Math.abs(d.x)); up = Math.max(up, -d.y); down = Math.max(down, d.y); }
+    return { list, sz, step, W, H, box: { half: half + step * 2, up: up + step * 2, down: down + step * 2 } };
+  }
+
+  box(view) {
+    return this._ensure(view).box;
+  }
+
+  _ensure(view) {
+    if (!this._shape || this._shape.W !== view.W || this._shape.H !== view.H) this._shape = this._layout(view);
+    return this._shape;
   }
 
   draw(e, t, view) {
     const { W, H, R, small } = view;
-    if (!this._shape || this._shape.W !== W || this._shape.H !== H) this._shape = this._layout(view);
-    const { list, sz, step } = this._shape, span = sz * 2.4;
+    const { list, sz, step } = this._ensure(view), span = sz * 2.4;
     const { TAU, clamp, smooth, lerp, hash } = CW.math;
     const p = this.p, calm = this.calm;
 
