@@ -19,6 +19,7 @@ js/
   Comet.js            class Comet(彗星)
   SceneArt.js         class SceneArt(各場景的點點圖形)
   Words.js            class Words(點拼成的「有想法,想一起做?」)
+  Pointer.js          class Pointer:游標 / 手指效果(流星尾巴、三角網格、聚光)
   Stage.js            class Stage(畫一幀:靜止 / 轉場 / 開場)
   Layout.js           class Layout(依視窗算位置與字級縮放)
   SceneUI.js          class SceneUI(文字場景、QR、章節點的顯示)
