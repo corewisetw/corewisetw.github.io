@@ -1,0 +1,120 @@
+/* ============================================================
+   Painter — 畫布與基本筆刷(+ CW.math 小工具)
+   效能重點:
+     - 點一顆一顆 fill。實測把上千顆併成一條大路徑反而較慢,不要再併。
+     - 光暈用預先畫好的小貼圖(每色一張),不每顆建 gradient。
+   用法:const p = new CW.Painter(canvas); p.resize(dpr); p.begin(); …
+   ============================================================ */
+window.CW = window.CW || {};
+
+CW.math = (() => {
+  const TAU = Math.PI * 2;
+  const clamp = v => Math.max(0, Math.min(1, v));
+  return Object.freeze({
+    TAU,
+    clamp,
+    smooth: t => t * t * (3 - 2 * t),
+    lerp: (a, b, t) => a + (b - a) * t,
+    /** m 落在 a→b 之間的進度(0~1) */
+    seg: (m, a, b) => clamp((m - a) / (b - a)),
+    hash: n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); },
+    /** 固定種子亂數:每次載入星星位置都一樣 */
+    rng: seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647,
+    /** 兩個 #rrggbb 混色 */
+    mix: (a, b, u) => '#' + [1, 3, 5].map(n => {
+      const x = parseInt(a.slice(n, n + 2), 16), y = parseInt(b.slice(n, n + 2), 16);
+      return Math.round(x + (y - x) * u).toString(16).padStart(2, '0');
+    }).join(''),
+  });
+})();
+
+CW.Painter = class Painter {
+  constructor(canvas) {
+    this.canvas = canvas;
+    this.g = canvas.getContext('2d', { alpha: false });
+    this.w = 0;
+    this.h = 0;
+    this.dpr = 1;
+    this._sprites = new Map();
+  }
+
+  resize(dpr) {
+    this.dpr = dpr;
+    this.w = this.canvas.clientWidth;
+    this.h = this.canvas.clientHeight;
+    this.canvas.width = Math.round(this.w * dpr);
+    this.canvas.height = Math.round(this.h * dpr);
+  }
+
+  begin() {
+    this.g.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
+    this.g.globalAlpha = 1;
+    this.g.globalCompositeOperation = 'source-over';
+  }
+
+  fill(color, alpha = 1) {
+    if (alpha <= 0) return;
+    this.g.globalAlpha = alpha;
+    this.g.fillStyle = color;
+    this.g.fillRect(0, 0, this.w, this.h);
+    this.g.globalAlpha = 1;
+  }
+
+  /** 實心圓;alpha 趨近 0 就不畫 */
+  dot(x, y, r, color, alpha = 1) {
+    if (r <= 0 || alpha <= .01) return;
+    const g = this.g;
+    g.globalAlpha = alpha;
+    g.fillStyle = color;
+    g.beginPath();
+    g.arc(x, y, r, 0, CW.math.TAU);
+    g.fill();
+  }
+
+  /** fn 裡畫的東西用加亮混色 */
+  glow(fn) {
+    this.g.save();
+    this.g.globalCompositeOperation = 'lighter';
+    fn();
+    this.g.restore();
+  }
+
+  halo(x, y, r, color, alpha) {
+    this.g.globalAlpha = alpha;
+    this.g.drawImage(this._sprite(color), x - r, y - r, r * 2, r * 2);
+  }
+
+  /** 四角星芒 */
+  glint(x, y, r, color, alpha) {
+    if (r <= .5 || alpha <= 0) return;
+    const g = this.g;
+    this.glow(() => {
+      this.halo(x, y, r * .9, color, alpha * .55);
+      g.globalAlpha = alpha;
+      g.fillStyle = '#ffffff';
+      g.beginPath();
+      g.moveTo(x, y - r);
+      g.quadraticCurveTo(x, y, x + r, y);
+      g.quadraticCurveTo(x, y, x, y + r);
+      g.quadraticCurveTo(x, y, x - r, y);
+      g.quadraticCurveTo(x, y, x, y - r);
+      g.fill();
+    });
+  }
+
+  _sprite(color) {
+    let im = this._sprites.get(color);
+    if (im) return im;
+    im = document.createElement('canvas');
+    im.width = im.height = 64;
+    const q = im.getContext('2d');
+    const gr = q.createRadialGradient(32, 32, 0, 32, 32, 32);
+    gr.addColorStop(0, color + 'ff');
+    gr.addColorStop(.25, color + '70');
+    gr.addColorStop(1, color + '00');
+    q.fillStyle = gr;
+    q.fillRect(0, 0, 64, 64);
+    this._sprites.set(color, im);
+    return im;
+  }
+};

@@ -1,23 +1,22 @@
 /* ============================================================
    config.js — 全站設定(單一來源)
-   要改網址 / 信箱 / 預設封面,只改這裡,不要散落在各個 class 裡。
-   例如 corewise.me DNS 生效後,把 SITE_URL 改成 'https://corewise.me/'。
+   網址、文案、開場與轉場時間、效能上限,只改這裡。
    ============================================================ */
 window.CW = window.CW || {};
 
 CW.config = Object.freeze({
-  /** 站台對外網址:QR code、分享、複製連結都用這個 */
   SITE_URL: 'https://corewise.me/',
-  /** 分享面板的標題 / 文案 */
-  SHARE_TITLE: '芯睿 CoreWise',
-  SHARE_TEXT: '芯睿 CoreWise 數位工作室',
-  /** 產品沒有自己的封面時使用的固定封面(與 css/components.css 的 .cover 預設同一張) */
-  DEFAULT_COVER: 'assets/cover-default.svg?v=0701702b',
-  /** QR 函式庫(CDN)。捲到分享區附近才載入,不拖慢首屏 */
-  QR_LIB_URL: 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js',
-  /** 主題:預設護眼(eye);可選 eye/light/dark/a11y。使用者選擇存在 localStorage[THEME_KEY] */
-  THEME_KEY: 'cw-theme',
-  DEFAULT_THEME: 'eye',
-  /** 佔位連結(href="#")點擊時的提示 */
-  PLACEHOLDER_MSG: '此連結即將上線,敬請期待 ✨',
+  COPY_OK: '已複製連結',
+  COPY_FAIL: '無法自動複製，請長按上方網址',
+  /** 章節點的名稱,順序對應 index.html 的 .scene */
+  SCENE_NAMES: ['首頁', '產品', '理念', '合作', '分享與聯絡'],
+  /** 開場(毫秒):聚成一點 → 停 → 展開。文字在展開途中就淡入,不等動畫跑完 */
+  INTRO: { gather: 1300, hold: 300, open: 1100 },
+  /** 點導覽跳場景的轉場時間 */
+  WARP_MS: 2400,
+  /** 效能:畫面靜止(沒在捲、沒在轉場)時的重畫上限 */
+  IDLE_FPS: 30,
+  /** 效能:畫布解析度上限(倍率與總像素) */
+  MAX_DPR: 2,
+  MAX_PIXELS: 4.5e6,
 });

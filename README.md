@@ -6,22 +6,21 @@
 
 ## 技術
 
-- 單一 `index.html`，純 HTML + CSS + 少量原生 JS，無建置流程、無相依套件。
-- 響應式（RWD），深色主題，動畫採漸進增強：JS 未載入時內容照常顯示。
+- 純 HTML + CSS + 原生 JS(Canvas 2D),無建置流程、無相依套件、無第三方請求。
+- 一頁五個場景,捲動轉場;JS 沒載入時退回一般直排頁面。
 - 透過 GitHub Pages 由 `main` 分支根目錄直接部署。
 
-## 新增一個產品
+## 改文案或產品
 
-打開 `index.html`，在「產品區」(`#products` 的 `.grid`) 複製任一張 `<a class="pcard">` 卡片，改掉：
+改 `index.html`,然後:
 
-- 封面 emoji / 符號
-- 標題與說明
-- `href`（連到該產品的網址）
-- 徽章：`badge live`（上線中）或 `badge soon`（即將推出）
+```bash
+node scripts/fonts.mjs      # 重做字型子集(只含用到的字)
+node scripts/stamp.mjs      # 更新資源版本號
+node checks/run-local.mjs   # 本機自檢(需要 npm i -D playwright)
+```
 
 ## 本機預覽
-
-直接用瀏覽器開 `index.html` 即可，或：
 
 ```bash
 python -m http.server 8080
