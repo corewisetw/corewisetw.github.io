@@ -8,282 +8,108 @@
 <meta property="og:title" content="芯睿 CoreWise・數位工作室" />
 <meta property="og:description" content="把想法做成好用又好看的產品。" />
 <meta property="og:type" content="website" />
-<link rel="preconnect" href="https://fonts.googleapis.com" />
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;700;900&family=Sora:wght@700;800&display=swap" rel="stylesheet" />
+<meta name="theme-color" content="#1c1b18" />
 <script>
-  /* 先於首次繪製設定 js 與主題,避免閃爍。預設護眼(eye);可選 light/dark/a11y;使用者選擇存在 localStorage。 */
-  document.documentElement.classList.add('js');
-  try { var t = localStorage.getItem('cw-theme'); document.documentElement.dataset.theme = (t === 'dark' || t === 'light' || t === 'a11y' || t === 'eye') ? t : 'eye'; }
-  catch (e) { document.documentElement.dataset.theme = 'eye'; }
+  /* 首次繪製前決定版面:.js = 固定場景版;.loading = 播開場。JS 沒跑起來就拿掉,退回一般直排頁面。 */
+  (function (d) {
+    d.classList.add('js');
+    if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('loading');
+    addEventListener('load', function () { if (!(window.CW && CW.ready)) d.classList.remove('js', 'loading'); });
+  })(document.documentElement);
 </script>
-<link rel="stylesheet" href="css/tokens.css?v=a649fe4d" />
-<link rel="stylesheet" href="css/base.css?v=cc2c5114" />
-<link rel="stylesheet" href="css/layout.css?v=44e40d37" />
-<link rel="stylesheet" href="css/components.css?v=9fd89a67" />
-<link rel="stylesheet" href="css/a11y.css?v=246a5460" />
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-tc-subset.woff2?v=cb075cea" crossorigin />
+<link rel="stylesheet" href="css/tokens.css?v=b1898897" />
+<link rel="stylesheet" href="css/base.css?v=993d9fa2" />
+<link rel="stylesheet" href="css/layout.css?v=7d5682be" />
+<link rel="stylesheet" href="css/components.css?v=bc72baec" />
 </head>
 <body>
 
-<div class="bg-orbs" aria-hidden="true">
-  <div class="orb a"></div><div class="orb b"></div><div class="orb c"></div>
-</div>
+<canvas id="cv" aria-hidden="true"></canvas>
 
-<div class="page">
+<header class="top">
+  <a class="logo" href="#top" data-go="0">
+    <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M11 1l10 5.5v11L11 23 1 17.500v-11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="12" r="3" fill="currentColor"/></svg>
+    芯睿 CoreWise
+  </a>
+  <nav aria-label="主選單">
+    <a href="#products" data-go="1">產品</a>
+    <a href="#about" data-go="2">理念</a>
+    <a href="#share" data-go="4">聯絡</a>
+    <a class="main" href="#contact" data-go="3">合作洽談</a>
+  </nav>
+</header>
+<button id="skip" type="button" data-action="skip">略過開場</button>
 
-  <!-- NAV -->
-  <header class="nav">
-    <div class="wrap nav-in">
-      <a href="#top" class="brand" aria-label="芯睿 CoreWise">
-        <svg class="logo" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-          <defs><linearGradient id="lg" x1="0" y1="0" x2="32" y2="32">
-            <stop style="stop-color:var(--brand)"/><stop offset="1" style="stop-color:var(--brand-2)"/></linearGradient></defs>
-          <path d="M16 2l12 7v14l-12 7L4 23V9l12-7z" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/>
-          <circle cx="16" cy="16" r="4.4" fill="url(#lg)"/>
-        </svg>
-        <span>芯睿<span class="en">&nbsp;CoreWise</span></span>
-      </a>
-      <nav class="nav-links">
-        <a href="#products">產品</a>
-        <a href="#about">理念</a>
-        <a href="#contact">聯絡</a>
-        <a href="#contact" class="nav-cta">合作洽談</a>
-      </nav>
-      <div class="nav-tools">
-        <div class="theme-switch">
-          <button class="theme-btn" type="button" data-action="theme" aria-haspopup="true" aria-expanded="false" aria-controls="themeMenu" aria-label="切換主題">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>
-            <span class="theme-label">護眼</span><svg class="chev" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
-          </button>
-          <div class="theme-menu" id="themeMenu" role="menu" aria-label="主題" hidden>
-            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="true" data-action="theme-set" data-theme-value="eye">
-              <span class="theme-swatch" data-t="eye" aria-hidden="true"></span>
-              <span>護眼<small>暖灰柔和・預設</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
-            </button>
-            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-action="theme-set" data-theme-value="light">
-              <span class="theme-swatch" data-t="light" aria-hidden="true"></span>
-              <span>亮色<small>淡底深字</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
-            </button>
-            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-action="theme-set" data-theme-value="dark">
-              <span class="theme-swatch" data-t="dark" aria-hidden="true"></span>
-              <span>深色<small>青藍霓虹</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
-            </button>
-            <button type="button" class="theme-opt" role="menuitemradio" aria-checked="false" data-action="theme-set" data-theme-value="a11y">
-              <span class="theme-swatch" data-t="a11y" aria-hidden="true"></span>
-              <span>無障礙<small>高對比・大字・無動態</small></span><svg class="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
-            </button>
-          </div>
-        </div>
-      <button class="menu-btn" aria-label="選單" aria-expanded="false" data-action="menu">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
-      </button>
-      </div>
+<main>
+  <section class="scene l" id="top">
+    <div class="kicker">數位產品工作室 · Digital Studio</div>
+    <h1><span>把想法，做成</span><span><em class="grad">好用又好看</em>的產品</span></h1>
+    <p>芯睿 CoreWise 是一間專注細節的數位工作室。從日常工具到 AI、系統、自動化流程，我們把每一個點子打磨成真正值得使用的產品。</p>
+    <div class="row">
+      <a class="btn main" href="#products" data-go="1">探索產品</a>
+      <a class="btn" href="#contact" data-go="3">聊聊合作</a>
     </div>
-  </header>
-
-  <!-- HERO -->
-  <section class="hero" id="top">
-    <div class="wrap">
-      <span class="eyebrow reveal"><span class="dot"></span>數位產品工作室 · Digital Studio</span>
-      <h1 class="reveal">把想法，做成<br><span class="grad">好用又好看</span>的產品</h1>
-      <p class="lead reveal">芯睿 CoreWise 是一間專注細節的數位工作室。<br>從日常工具到 AI、系統、自動化流程，我們把每一個點子打磨成真正值得使用的產品。</p>
-      <div class="hero-actions reveal">
-        <a href="#products" class="btn btn-primary">探索產品
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-        <a href="#contact" class="btn btn-ghost">聊聊合作</a>
-      </div>
-      <div class="socials reveal" aria-label="社群連結">
-        <a class="soc" href="#" data-ig title="Instagram（待補連結）" aria-label="Instagram">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1.1" fill="currentColor" stroke="none"/></svg>
-        </a>
-        <a class="soc" href="mailto:corewise999@corewise.me" title="Email" aria-label="Email">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M4 7l8 6 8-6"/></svg>
-        </a>
-        <a class="soc" href="https://corewise.me/" title="官方網站" aria-label="官方網站">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18"/><ellipse cx="12" cy="12" rx="4" ry="9"/></svg>
-        </a>
-      </div>
-      <div class="stats reveal">
-        <div class="stat"><div class="n">1</div><div class="l">上線產品</div></div>
-        <div class="stat"><div class="n">∞</div><div class="l">正在醞釀</div></div>
-        <div class="stat"><div class="n">100%</div><div class="l">自家打造</div></div>
-      </div>
+    <div class="stats">
+      <div><b>1</b><span>上線產品</span></div>
+      <div><b>∞</b><span>正在醞釀</span></div>
+      <div><b>100%</b><span>自家打造</span></div>
     </div>
   </section>
 
-  <!-- PRODUCTS -->
-  <section class="sec" id="products">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div class="tag">Products</div>
-        <h2>工作室作品</h2>
-        <p>每一個產品都是獨立的一頁式體驗。點進去，看看它們各自的世界。</p>
-      </div>
-      <div class="grid">
-
-        <!-- 真實產品：盧恩占卜 -->
-        <a class="pcard live reveal" href="https://rune-ai.corewise.me/" data-product="rune">
-          <span class="badge live">● 上線中</span>
-          <div class="cover"><span class="emoji">ᚠ</span></div>
-          <div class="pbody">
-            <div class="ptags"><span class="ptag on">占卜</span><span class="ptag">互動體驗</span></div>
-            <h3>盧恩占卜 Rune</h3>
-            <p>沉浸式的北歐盧恩符文占卜。洗牌、翻牌、解讀，一氣呵成的儀式感網頁體驗。</p>
-            <span class="plink">進入產品 <span class="arr">→</span></span>
-          </div>
-        </a>
-
-        <!-- 佔位卡片：複製這個 <a>，改 emoji / 標題 / 說明 / 連結即可新增產品 -->
-        <a class="pcard reveal" href="#" data-product="placeholder">
-          <span class="badge soon">即將推出</span>
-          <div class="cover"><span class="emoji">✦</span></div>
-          <div class="pbody">
-            <div class="ptags"><span class="ptag">待公開</span></div>
-            <h3>下一個作品</h3>
-            <p>這裡預留給你的下一個產品。把 emoji、標題、說明和連結換掉就能上架。</p>
-            <span class="plink soon">敬請期待</span>
-          </div>
-        </a>
-
-        <a class="pcard reveal" href="#" data-product="placeholder">
-          <span class="badge soon">即將推出</span>
-          <div class="cover"><span class="emoji">◈</span></div>
-          <div class="pbody">
-            <div class="ptags"><span class="ptag">待公開</span></div>
-            <h3>下一個作品</h3>
-            <p>複製任一張卡片即可新增。產品頁可各自獨立成一個 HTML。</p>
-            <span class="plink soon">敬請期待</span>
-          </div>
-        </a>
-
-      </div>
-    </div>
+  <section class="scene r" id="products">
+    <div class="kicker">PRODUCTS · 工作室作品</div>
+    <h2>盧恩占卜 Rune</h2>
+    <p>沉浸式的北歐盧恩符文占卜。洗牌、翻牌、解讀，一氣呵成的儀式感網頁體驗。</p>
+    <div class="row"><a class="btn main" href="https://rune-ai.corewise.me/" target="_blank" rel="noopener">進入產品 →</a></div>
+    <div class="soon">下一個作品 · 即將推出</div>
   </section>
 
-  <!-- ABOUT / VALUES -->
-  <section class="sec" id="about">
-    <div class="wrap">
-      <div class="sec-head reveal">
-        <div class="tag">Philosophy</div>
-        <h2>用心出發</h2>
-        <p>「芯」是核心與技術，「睿」是洞察與智慧——而這一切，都從「用心」開始。</p>
-      </div>
-      <div class="values">
-        <div class="vcard reveal">
-          <div class="vicon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--brand)" stroke-width="2"><path d="M12 2l2.5 7h7l-5.7 4.2L18 20l-6-4.4L6 20l2.2-6.8L2.5 9h7L12 2z"/></svg>
-          </div>
-          <h3>細節即體驗</h3>
-          <p>動效、留白、節奏——使用者感受到的「好」，藏在這些看不見的地方。</p>
-        </div>
-        <div class="vcard reveal">
-          <div class="vicon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--brand-2)" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l3 3M16 16l3 3M19 5l-3 3M8 16l-3 3"/></svg>
-          </div>
-          <h3>技術有溫度</h3>
-          <p>效能、可用性是底線；但我們更在意作品有沒有打動人的那一下。</p>
-        </div>
-        <div class="vcard reveal">
-          <div class="vicon">
-            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" style="color:var(--gold)" stroke-width="2"><path d="M12 3a9 9 0 100 18 9 9 0 000-18z"/><path d="M12 7v5l3 2"/></svg>
-          </div>
-          <h3>持續打磨</h3>
-          <p>產品上線不是結束，是開始。我們長期維護、慢慢讓它更好。</p>
-        </div>
-      </div>
-    </div>
+  <section class="scene l" id="about">
+    <div class="kicker">PHILOSOPHY</div>
+    <h2>用心出發</h2>
+    <p>「芯」是核心與技術，「睿」是洞察與智慧，而這一切，都從「用心」開始。</p>
+    <ul>
+      <li><b>細節即體驗</b><span>動效、留白、節奏——使用者感受到的「好」，藏在這些看不見的地方。</span></li>
+      <li><b>技術有溫度</b><span>效能、可用性是底線；但我們更在意作品有沒有打動人的那一下。</span></li>
+      <li><b>持續打磨</b><span>產品上線不是結束，是開始。我們長期維護、慢慢讓它更好。</span></li>
+    </ul>
   </section>
 
-  <!-- CTA -->
-  <section class="sec cta">
-    <div class="wrap">
-      <div class="cta-box reveal">
-        <h2>有想法，想一起做？</h2>
-        <p>不論是合作提案、產品點子，還是純粹想聊聊，都歡迎找我們。</p>
-        <a href="#contact" class="btn btn-primary">聯絡芯睿
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-        </a>
-      </div>
-    </div>
+  <section class="scene r" id="contact">
+    <div class="kicker">合作</div>
+    <h2 class="words">有想法，想一起做？</h2>
+    <p>不論是合作提案、產品點子，還是純粹想聊聊，都歡迎找我們。</p>
+    <div class="row"><a class="btn main" href="mailto:corewise999@corewise.me">聯絡芯睿</a></div>
+    <p>corewise999@corewise.me</p>
   </section>
 
-  <!-- SHARE / QR -->
-  <section class="sec share-sec" id="share">
-    <div class="wrap">
-      <div class="share-box reveal">
-        <div class="qr-wrap"><div id="qr" aria-label="芯睿官網 QR Code"></div></div>
-        <div class="share-info">
-          <div class="tag">SHARE</div>
-          <h2>把芯睿分享出去</h2>
-          <p>掃描 QR Code，或複製連結，一秒把工作室介紹給朋友。</p>
-          <div class="share-url" id="shareUrl">https://corewise.me/</div>
-          <div class="share-btns">
-            <button class="btn btn-primary btn-sm" type="button" data-action="share">
-              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"/></svg>
-              分享
-            </button>
-            <button class="btn btn-ghost btn-sm" type="button" data-action="copy">複製連結</button>
-          </div>
-        </div>
-      </div>
-    </div>
+  <section class="scene l" id="share">
+    <div class="kicker">SHARE</div>
+    <h2>把芯睿分享出去</h2>
+    <p>掃描 QR Code，或複製連結，一秒把工作室介紹給朋友。</p>
+    <p class="url">https://corewise.me/</p>
+    <div class="row"><button type="button" class="btn main" data-action="copy">複製連結</button></div>
+    <p id="said" aria-live="polite"></p>
+    <p>corewise999@corewise.me<br>© <span id="yr">2027</span> 芯睿 CoreWise · Made with care ・ 台灣</p>
   </section>
+</main>
 
-  <!-- FOOTER -->
-  <footer id="contact">
-    <div class="wrap">
-      <div class="foot-in">
-        <div class="foot-brand">
-          <a href="#top" class="brand" style="font-size:18px">
-            <svg class="logo" viewBox="0 0 32 32" fill="none" aria-hidden="true">
-              <path d="M16 2l12 7v14l-12 7L4 23V9l12-7z" stroke="url(#lg)" stroke-width="2" stroke-linejoin="round"/>
-              <circle cx="16" cy="16" r="4.4" fill="url(#lg)"/>
-            </svg>
-            <span>芯睿<span class="en">&nbsp;CoreWise</span></span>
-          </a>
-          <p>把想法做成好用又好看的產品。<br>一間專注細節的數位工作室。</p>
-        </div>
-        <div class="foot-links">
-          <div class="foot-col">
-            <h4>產品</h4>
-            <a href="https://rune-ai.corewise.me/">盧恩占卜 Rune</a>
-            <a href="#products">全部作品</a>
-          </div>
-          <div class="foot-col">
-            <h4>工作室</h4>
-            <a href="#about">理念</a>
-            <a href="#contact">合作洽談</a>
-          </div>
-          <div class="foot-col">
-            <h4>聯絡</h4>
-            <a href="mailto:corewise999@corewise.me">corewise999@corewise.me</a>
-            <!-- Instagram：換成你的實際帳號網址，例如 https://instagram.com/你的帳號 -->
-            <a href="#" data-ig>Instagram</a>
-            <a href="https://corewise.me/">官方網站</a>
-          </div>
-        </div>
-      </div>
-      <div class="copy">
-        <span>© <span id="yr"></span> 芯睿 CoreWise. All rights reserved.</span>
-        <span>Made with care ・ 台灣</span>
-      </div>
-    </div>
-  </footer>
+<div id="qr"><img src="assets/qr.png?v=f85eff88" width="200" height="200" alt="corewise.me 的 QR Code" decoding="async" fetchpriority="low" /></div>
+<nav id="dots" aria-label="章節"></nav>
+<div id="space"></div>
 
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-
-</div>
-
-<script defer src="js/config.js?v=62a867b1"></script>
-<script defer src="js/Toast.js?v=6e25ae63"></script>
-<script defer src="js/ScrollReveal.js?v=3118877c"></script>
-<script defer src="js/RippleEffect.js?v=305b65a1"></script>
-<script defer src="js/MobileNav.js?v=25ebbb51"></script>
-<script defer src="js/ThemeManager.js?v=b982ae9a"></script>
-<script defer src="js/ShareManager.js?v=462e91ab"></script>
-<script defer src="js/ProductCover.js?v=8160c368"></script>
-<script defer src="js/PlaceholderGuard.js?v=3b7e1153"></script>
-<script defer src="js/app.js?v=ee55512e"></script>
+<script defer src="js/config.js?v=4846373f"></script>
+<script defer src="js/Painter.js?v=80293aa7"></script>
+<script defer src="js/Sky.js?v=8d24e128"></script>
+<script defer src="js/Comet.js?v=989af39d"></script>
+<script defer src="js/SceneArt.js?v=aa9b51c5"></script>
+<script defer src="js/Words.js?v=031ef4ad"></script>
+<script defer src="js/Stage.js?v=9d4d9580"></script>
+<script defer src="js/Layout.js?v=ce4dcbc2"></script>
+<script defer src="js/SceneUI.js?v=08d678e6"></script>
+<script defer src="js/Director.js?v=84c72ccb"></script>
+<script defer src="js/CopyLink.js?v=01d64f52"></script>
+<script defer src="js/app.js?v=02f8fe76"></script>
 </body>
 </html>

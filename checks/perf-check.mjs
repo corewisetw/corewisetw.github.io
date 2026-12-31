@@ -1,8 +1,10 @@
-// 芯睿 CoreWise 官網 — 效能量測(LCP / CLS / Long Task / FPS / 請求數)
-// 跑法:node pool-run.mjs checks/perf-check.mjs   (預設測線上站;本機測試改 SITE)
+// 芯睿 CoreWise 官網 — 效能量測(LCP / CLS / Long Task / FPS / 傳輸量)
+// 跑法:node checks/run-local.mjs perf-check   或   node pool-run.mjs checks/perf-check.mjs(測線上站)
 // 回傳 { pass, summary, failed[], metrics }。紅線:LongTask<100ms、CLS<0.1、LCP<2500ms、FPS>=40、同步阻塞腳本=0。
+// 第一次造訪(含開場動畫)量 LCP;接著量靜止與捲動時的幀率。
+// 注意:沒有 GPU 的環境(headless / CI)畫布走軟體算圖,FPS 會偏低。
 async (page) => {
-  const SITE = 'https://corewise.me/';
+  const SITE = globalThis.CW_SITE || 'https://corewise.me/';
   const cdp = await page.context().newCDPSession(page);
   await cdp.send('Network.setCacheDisabled', { cacheDisabled: true });
 
@@ -14,14 +16,22 @@ async (page) => {
   });
 
   await page.setViewportSize({ width: 1280, height: 900 });
-  // 加時間戳避開瀏覽器自己的 HTTP 快取(池瀏覽器會吃舊頁面,導致量到舊版)
   await page.goto(SITE + '?cb=' + Date.now(), { waitUntil: 'load' });
-  await page.waitForTimeout(1500);
+  await page.waitForTimeout(4500); // 開場跑完
 
-  const m = await page.evaluate(async () => {
-    // 靜止 3 秒量 FPS(背景光暈動畫持續運作時的幀率)
-    const fps = await new Promise(res => { let n = 0; const t0 = performance.now();
-      (function f() { n++; if (performance.now() - t0 < 3000) requestAnimationFrame(f); else res(n / 3); })(); });
+  const fps = scroll => page.evaluate(sc => new Promise(res => {
+    let n = 0; const t0 = performance.now();
+    (function f() {
+      n++;
+      const t = performance.now() - t0;
+      if (sc) scrollTo(0, t / 4000 * (document.documentElement.scrollHeight - innerHeight));
+      if (t < 4000) requestAnimationFrame(f); else res(Math.round(n / 4));
+    })();
+  }), scroll);
+  const fpsIdle = await fps(false);
+  const fpsScroll = await fps(true);
+
+  const m = await page.evaluate(() => {
     const res = performance.getEntriesByType('resource');
     const nav = performance.getEntriesByType('navigation')[0];
     // 同步阻塞腳本:<script src> 無 defer/async 且不是 module
@@ -31,21 +41,21 @@ async (page) => {
       cls: +window.__perf.cls.toFixed(4),
       longTaskCount: window.__perf.longTasks.length,
       longTaskWorst: Math.round(Math.max(0, ...window.__perf.longTasks)),
-      fps: Math.round(fps),
       requests: res.length,
-      kb: Math.round(res.reduce((a, r) => a + (r.transferSize || 0), 0) / 1024),
-      scripts: res.filter(r => r.initiatorType === 'script').length,
+      kb: Math.round((res.reduce((a, r) => a + (r.transferSize || 0), 0) + nav.transferSize) / 1024),
+      thirdParty: res.filter(r => new URL(r.name).origin !== location.origin).length,
       dcl: Math.round(nav.domContentLoadedEventEnd),
       blocking,
-      qrLoadedEarly: res.some(r => r.name.includes('qrcode')),
     };
   });
+  Object.assign(m, { fps: fpsIdle, fpsScroll });
 
   const f = [];
   if (m.longTaskWorst >= 100) f.push(`LongTask ${m.longTaskWorst}ms ≥ 100`);
   if (m.cls >= 0.1) f.push(`CLS ${m.cls} ≥ 0.1`);
-  if (m.lcp >= 2500) f.push(`LCP ${m.lcp}ms ≥ 2500`);
+  if (m.lcp >= 2500 || !m.lcp) f.push(`LCP ${m.lcp}ms ≥ 2500`);
   if (m.fps < 40) f.push(`FPS ${m.fps} < 40`);
+  if (m.fpsScroll < 40) f.push(`捲動 FPS ${m.fpsScroll} < 40`);
   if (m.blocking > 0) f.push(`同步阻塞腳本 ${m.blocking} 支(請加 defer)`);
   return { pass: f.length === 0, summary: f.length ? `${f.length} 項超標` : '效能達標', failed: f, metrics: m };
 }

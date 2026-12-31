@@ -26,7 +26,7 @@
 
 ```
 1. 改程式（標記 `index.html` / 樣式 `css/` / 行為 `js/`，依 ARCHITECTURE 分層）
-2. **`node scripts/stamp.mjs`**（改過 css/ js/ **或 assets/ 圖片**就要跑：更新資源網址版本號，避免 CDN 快取造成新舊版錯位）→ commit（Conventional Commits，一次一事）
+2. 改過文案先跑 `node scripts/fonts.mjs`（重做字型子集），再跑 **`node scripts/stamp.mjs`**（改過 css/ js/ assets/ 就要跑：更新資源網址版本號，避免 CDN 快取造成新舊版錯位）→ `node checks/run-local.mjs` 本機全綠 → commit（Conventional Commits，一次一事）
 3. git push origin main          ← 觸發 Pages 重建
 4. 等 Pages 建好 → 開瀏覽器跑自檢（下方）
 5. 自檢全綠才回報「完成」；有紅 → 修 → 回到第 1 步
@@ -40,66 +40,55 @@
 
 ### 自動化（優先）：跑冒煙腳本
 ```bash
-# 有常駐 BrowserPool（:9302）的環境：
-node pool-run.mjs checks/ui-smoke.mjs
-# 期望輸出： {"pass":true,"summary":"NN/NN passed", ...}
+node checks/run-local.mjs ui-smoke          # 推之前,測本機(需要 npm i -D playwright)
+node pool-run.mjs checks/ui-smoke.mjs       # 有常駐 BrowserPool(:9302)時,測線上站
+# 期望： {"pass":true,"summary":"NN/NN passed", ...}
 ```
 `checks/ui-smoke.mjs` 會自動驗這些（pass=false 就是要修）：
 
 | 代號 | 驗什麼 | 為何重要 |
 |---|---|---|
-| A | 無 JS 錯誤、標題正確 | 基本健康 |
-| B | 375 / 768 / 1280 三寬度**無橫向溢出** | 跑版 |
-| C | 每個 `a`/`button` **可點 + 目標有效**（錨點存在、按鈕有行為） | 死連結 / 點不到 |
-| D | `<button>` **沒有外洩瀏覽器預設樣式**（灰底 / outset 外框） | 按鈕不一致、文字看不見 |
-| E | 佔位連結 `href="#"` 點了**不跳頁頂**、有 toast 回饋 | 「每個按鈕都要可以點」 |
-| F | QR code canvas 有渲染 | 分享功能 |
-| G | 分享 / 複製 函式存在 | 分享功能 |
-| H | 手機漢堡選單可展開、連結可見 | 行動版導覽 |
-| I | 每張產品卡都有封面（沒封面就是固定封面） | 封面不留白 |
-| J | 所有 mailto 都是 corewise999@corewise.me | 聯絡資訊一致 |
-| K | 四主題:文字對比 ≥ 4.5（a11y ≥ 7）、背景層級亮度可辨（灰階） | 護眼/亮/暗/無障礙都可讀 |
-| L | 主題下拉：預設護眼、四主題可切換並記住、Esc 關閉 | 主題功能 |
-| M | a11y 主題：無裝飾、連結底線、字 ≥18px、無轉場 | 無障礙 |
-| N | 盧恩占卜連到 https://rune-ai.corewise.me/ | 產品連結 |
-| O | 四主題 × 375px：無溢出、品牌名不折行 | 跑版 |
-
-> standalone 版（沒有 BrowserPool 時）：在本 repo `npm i -D playwright`，另寫一支 `node` 入口
-> `import { chromium } from 'playwright'` → `const b = await chromium.launch(); const p = await b.newPage();`
-> 把 `checks/ui-smoke.mjs` 匯出的 `async (page)=>{}` 丟進去跑即可。腳本本身不綁 pool。
+| A | 無 JS 錯誤、無 4xx 資源、標題正確 | 基本健康 |
+| B | 六種視窗 × 五個場景：文字不壓導覽 / 章節點 / QR、無橫向溢出 | 固定版面最容易跑版 |
+| C / D | 連結目標有效、按鈕有行為、沒有瀏覽器預設樣式外洩 | 死連結 / 按鈕不一致 |
+| E / M | 開場會自己跑完、可略過；「減少動態」時不播 | 不能卡住使用者 |
+| F / G | 分享場景的 QR 有顯示、複製連結有回饋 | 分享功能 |
+| H | 導覽、章節點、滾輪都能換場景 | 導覽功能 |
+| J / N | 信箱一致、盧恩占卜連到 https://rune-ai.corewise.me/ | 聯絡與產品連結 |
+| K | 文字對比 ≥ 4.5（含各場景底色） | 可讀性 |
+| L | `#products` `#about` `#contact` 直達 | 舊連結不能壞 |
+| P | 字型子集沒有缺字 | 漏跑 `fonts.mjs` |
+| Q | 無 JS / JS 載入失敗時內容照樣看得到 | 漸進增強 |
 
 ### 效能自檢（每次改完也要跑）
 ```bash
-node pool-run.mjs checks/perf-check.mjs
+node checks/run-local.mjs perf-check         # 或 node pool-run.mjs checks/perf-check.mjs
 # 期望： {"pass":true,"summary":"效能達標", ...metrics}
 ```
 紅線：Long Task < 100ms、CLS < 0.1、LCP < 2500ms、FPS ≥ 40、**同步阻塞腳本 = 0**（新增 `<script src>` 一律加 `defer`）。超標就修，不准說完成。
 
 ### 人工補看（截圖）：自動化測不到的「美感 / 一致性」
 開 https://corewise.me/ ，桌面 + 手機各掃一遍：
-- [ ] 按鈕風格一致（主要=漸層、次要=玻璃感；**沒有突兀外框、沒有看不見的文字**）。
-- [ ] 間距、對齊、視覺層級順眼；hover / :active / 點擊漣漪都有反應。
-- [ ] 文案正確、沒有佔位殘留（除非刻意保留並有 toast）。
-- [ ] QR 掃得出來、分享/複製有 toast。
-- [ ] 捲軸樣式在、滑順。
+- [ ] 按鈕風格一致（主要=漸層、次要=暗底細框；**沒有突兀外框、沒有看不見的文字**）。
+- [ ] 間距、對齊、視覺層級順眼；鍵盤 focus 看得見。
+- [ ] 文案正確、沒有佔位殘留。
+- [ ] QR 掃得出來、複製連結有回饋文字。
+- [ ] 捲動換場景滑順，彗星轉場沒有閃爍。
 
-> ⚠️ 截圖提醒：剛 `goto` 後 reveal 淡入動畫未完成，**先 `waitForTimeout(1500)` 再截**，否則會拍到空白/半透明，誤判成 bug。
+> ⚠️ 截圖提醒：剛 `goto` 後開場動畫還在跑，**先等 4 秒再截**，否則會拍到空白/半透明，誤判成 bug。
 
 ---
 
 ## 🧩 常見坑（踩過的，別再踩）
 
-- **封面/圖片設計：卡片上的符號在封面正中央，所以封面圖本身中央要留空，不要再畫置中圖形**（曾疊成兩層六角形）。
-- **改了 `css/`、`js/` 或 `assets/` 一定要跑 `node scripts/stamp.mjs`**：Pages 對每個檔案各自快取 10 分鐘，不加版本號會出現「新 HTML + 舊 JS」的錯位（曾讓 QR 變空白）。
-- **自檢看到「舊版」≠ 沒部署**：Pages CDN 快取最長 10 分鐘，BrowserPool 瀏覽器自己也會吃快取（`deliveryType:"cache"`）。檢查腳本已用 `?cb=時間戳` 繞過；手動驗證時也請加 query 或強制重新整理，別因為看到舊頁面就誤判部署失敗。
-
-- **`<button>` 當按鈕用一定要重置預設**：`.btn` 已有 `border:0;background:none;font-family:inherit;appearance:none`。新增任何 `<button>` 樣式，先確認沒有灰底 `rgb(240,240,240)` 與 `outset` 外框。
-- **動畫用漸進增強**：`.reveal` 只在 `html.js` 時隱藏；JS 沒載入也要能看到內容。
-- **佔位連結**用 `href="#"`，由頁尾 JS 統一攔截跳 toast，不要讓它死跳頁頂。
-- 新增產品：複製產品區 `.pcard` 卡片，改 emoji / 標題 / 說明 / `href` / 徽章；有封面圖加 `data-cover`，沒有就自動用固定封面。
-- **顏色一律用 `var(--token)`，不要寫死色碼**（否則護眼/深色切換會漏掉那一塊）；新增顏色先進 `css/tokens.css` 的**四個主題**，再跑自檢 K / O。
-- **效能守則**：腳本一律 `defer`；第三方函式庫要「用到才載入」（見 ShareManager 的 QR）；不要在全螢幕固定元素上用 `filter:blur`/大面積即時濾鏡；動畫只用 `transform`/`opacity`；字型只載用到的字重。
-- **不要寫 inline `onclick` / 內嵌 `<style>`**：行為放 `js/` class、樣式放 `css/`。
+- **改了 `css/`、`js/` 或 `assets/` 一定要跑 `node scripts/stamp.mjs`**：Pages 對每個檔案各自快取 10 分鐘，不加版本號會出現「新 HTML + 舊 JS」的錯位。
+- **改了任何中文或符號文案要跑 `node scripts/fonts.mjs`**：字型只含用到的字，漏跑會混到系統字型（自檢 P）。
+- **自檢看到「舊版」≠ 沒部署**：Pages CDN 快取最長 10 分鐘。檢查腳本已用 `?cb=時間戳` 繞過；手動驗證時也請加 query 或強制重新整理。
+- **場景是固定定位**：文字變多時 `js/Layout.js` 會縮小字級（下限 0.6），再多就會壓到章節點，改完文案看自檢 B。
+- **畫布效能**：點一顆一顆畫（併成大路徑實測更慢）；光暈用貼圖，不要每顆建 gradient；動畫迴圈裡不要讀版面（offsetHeight 之類）、DOM 沒變就不寫。
+- **畫布顏色也走 `css/tokens.css`**，且必須是 `#rrggbb`。
+- **腳本一律 `defer`**；不要寫 inline `onclick` / 內嵌 `<style>`：行為放 `js/` class、樣式放 `css/`。
+- 新增產品：改 `#products` 場景的文字與連結；要更多產品得先決定版面（現在一個場景放一個作品）。
 
 ---
 

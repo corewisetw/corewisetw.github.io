@@ -2,11 +2,11 @@
 // 為什麼:GitHub Pages 對每個檔案各自快取 10 分鐘,新 index.html 可能配到舊的 .js/.css/.svg。
 // 內容一變 → 版本號一變 → 網址就是新的 → 一定抓新檔。沒變則版本號不變,可持續吃快取。
 // 處理三層(順序很重要,因為上層的雜湊包含下層寫入的版本號):
-//   1) css/*.css 與 js/config.js 內引用的圖片 assets/xxx(url("../assets/..")、'assets/..')
-//   2) index.html 內的 data-cover="assets/.."
-//   3) index.html 內的 css/ js/ 網址(此時 css/js 內容已含最新圖片版本號)
+//   1) css/*.css 內引用的 url("../assets/..")
+//   2) index.html 內的 assets/ 網址
+//   3) index.html 內的 css/ js/ 網址(此時 css 內容已含最新版本號)
 // 跑法:node scripts/stamp.mjs   (改過 css/ js/ assets/ 之後、commit 之前;AGENTS.md 流程第 2 步)
-import { readFileSync, writeFileSync, readdirSync, statSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -21,19 +21,17 @@ function rewrite(file, regex, build) {
   if (out !== src) writeFileSync(file, out);
 }
 
-// 1) css / js/config.js 內的圖片
+// 1) css 內引用的 assets(字型、圖片)
 const cssDir = join(root, 'css');
 for (const f of readdirSync(cssDir).filter(n => n.endsWith('.css'))) {
   rewrite(join(cssDir, f), /url\("((?:\.\.\/)?)(assets\/[^"?]+)(?:\?v=[0-9a-f]+)?"\)/g,
     (m, up, path) => `url("${up}${path}?v=${hash(join(root, path))}")`);
 }
-rewrite(join(root, 'js', 'config.js'), /'(assets\/[^'?]+)(?:\?v=[0-9a-f]+)?'/g,
-  (m, path) => `'${path}?v=${hash(join(root, path))}'`);
 
-// 2) index.html 的 data-cover
+// 2) index.html 的 assets/(QR、字型 preload;網址要跟 css 裡的一模一樣才吃得到 preload)
 const index = join(root, 'index.html');
-rewrite(index, /data-cover="(assets\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
-  (m, path) => `data-cover="${path}?v=${hash(join(root, path))}"`);
+rewrite(index, /(href|src)="(assets\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
+  (m, attr, path) => `${attr}="${path}?v=${hash(join(root, path))}"`);
 
 // 3) index.html 的 css/ js/
 rewrite(index, /(href|src)="((?:css|js)\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
