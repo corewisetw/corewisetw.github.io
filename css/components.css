@@ -30,11 +30,10 @@ header.top nav a.main{background:linear-gradient(90deg,var(--brand),var(--brand-
 .scene .stats b{display:block;font-size:calc(26px * var(--f));font-weight:900;color:var(--brand)}
 .scene .stats span{font-size:calc(12px * var(--f));color:var(--muted)}
 
-/* ---- 理念清單 / 即將推出 ---- */
+/* ---- 理念清單 ---- */
 .scene ul{margin:0;padding:0;list-style:none;display:grid;gap:calc(10px * var(--f))}
 .scene li b{display:block;font-size:calc(16px * var(--f))}
 .scene li span{display:block;font-size:calc(14px * var(--f));color:var(--muted);line-height:1.6}
-.scene .soon{font-size:calc(13px * var(--f));color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:8px 14px}
 
 /* ---- 章節點(觸控目標 44×36) ---- */
 #dots button{width:44px;height:36px;border:0;background:none;cursor:pointer;padding:0}

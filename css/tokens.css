@@ -17,6 +17,7 @@
   --line:rgb(255 244 224 / 24%);
   --header-bg:rgb(28 27 24 / 92%);
   --scene-products:#122b29;             /* 產品場景底色 */
+  --scene-shop:#2a2019;                 /* 店家作品場景底色 */
   --scene-contact:#22233a;              /* 合作場景底色 */
   color-scheme:only dark;
 }

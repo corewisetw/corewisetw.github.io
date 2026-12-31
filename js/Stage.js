@@ -1,20 +1,19 @@
 /* ============================================================
    Stage — 把一幀畫出來:靜止場景、兩場景間的轉場、開場
    轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 展開下一幕。
-   用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd }).render(i, m, t, to)
+   用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes }).render(i, m, t, to)
    ============================================================ */
 window.CW = window.CW || {};
 
 CW.Stage = class Stage {
-  constructor({ painter, sky, comet, art, layout, palette, rnd }) {
+  constructor({ painter, sky, comet, art, layout, palette, rnd, scenes }) {
     this.p = painter;
     this.sky = sky;
     this.comet = comet;
     this.art = art;
     this.layout = layout;
     this.c = palette;
-    this.bg = [palette.bg, palette.sceneProducts, palette.bg, palette.sceneContact, palette.bg];
-    this.accent = [palette.brand, palette.brand, palette.gold, palette.brand2, palette.brand];
+    this.scenes = scenes; // [{ art, bg, accent }],順序同 .scene
     this.cloud = Array.from({ length: 260 }, () => [rnd(), rnd() * CW.math.TAU, rnd()]);
   }
 
@@ -24,7 +23,7 @@ CW.Stage = class Stage {
     const step = H * 1.5;
     p.begin();
     if (m === 0) {
-      p.fill(this.bg[i]);
+      p.fill(this.scenes[i].bg);
       this.sky.stars(view, i * step, this.c.fg, t);
       this._content(i, 1, t);
       return;
@@ -35,14 +34,14 @@ CW.Stage = class Stage {
     const tint = smooth(seg(m, .48, .82)), gone = smooth(seg(m, .6, .9)), show = smooth(seg(m, .62, .96)), un = seg(m, .6, 1);
     const [sx, sy] = this._singularity();
     const x = sx + Math.sin(seg(m, .3, .7) * TAU) * W * .05 * (i % 2 ? -1 : 1);
-    const bg = mix(this.bg[i], this.bg[j], tint);
+    const bg = mix(this.scenes[i].bg, this.scenes[j].bg, tint);
 
     p.fill(bg);
     if (fold > 0) { this._content(i, fold, t); p.fill(bg, smooth(seg(m, .2, .36))); }
     if (un > 0) { this._content(j, un, t); p.fill(bg, 1 - show); }
     this.sky.stars(view, i * step + cam, this.c.fg, t);
     this.sky.rush(view, i * step + cam, this.c.fg, Math.sin(lerp(0, Math.PI, move)));
-    this.comet.draw(view, x, sy, app, this.accent[j], t, app * (1 - gone), app * (1 - gone));
+    this.comet.draw(view, x, sy, app, this.scenes[j].accent, t, app * (1 - gone), app * (1 - gone));
   }
 
   /** 開場:點雲聚成一點,再展開成首頁 */
@@ -63,7 +62,7 @@ CW.Stage = class Stage {
     g.save();
     g.translate(A[0][0], A[0][1]);
     g.scale(AS[0], AS[0]);
-    this.art.draw(0, op, t, view);
+    this.art.draw(this.scenes[0].art, op, t, view);
     g.restore();
     const merged = smooth(seg(gp, .3, 1)), beat = 1 + .3 * Math.sin(Math.PI * seg(ms, gather, gather + hold));
     this.comet.draw(view, x, y, merged * beat * (1 - .3 * mv), this.c.brand, t, 0, 1 - smooth(seg(ms, gather + hold, gather + hold + open * .75)));
@@ -82,7 +81,7 @@ CW.Stage = class Stage {
     g.translate(lerp(sx, view.A[k][0], q), lerp(sy, view.A[k][1], q));
     const z = lerp(1, view.AS[k], q);
     g.scale(z, z);
-    this.art.draw(k, e, t, view);
+    this.art.draw(this.scenes[k].art, e, t, view);
     g.restore();
   }
 };

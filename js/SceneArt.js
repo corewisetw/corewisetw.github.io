@@ -1,24 +1,26 @@
 /* ============================================================
    SceneArt — 每個場景旁邊的點點圖形
-     0 首頁:點的隧道   1 產品:盧恩牌卡   2 理念:芯睿心三角
-     3 合作:交給 CW.Words   4 分享:QR 周圍的漩渦
+     tunnel 首頁:點的隧道     rune 盧恩牌卡     cafe 咖啡杯與飄進來的訂單
+     triad 理念:芯睿心三角    words 交給 CW.Words    spiral QR 周圍的漩渦
+   名稱寫在 index.html 各場景的 data-art。
    e 是展開進度(0 = 收在一點,1 = 完全展開);R 是圖形半徑。
-   用法:new CW.SceneArt(painter, palette, words).draw(k, e, t, view)
+   用法:new CW.SceneArt(painter, palette, words).draw(name, e, t, view)
    ============================================================ */
 window.CW = window.CW || {};
 
 CW.SceneArt = class SceneArt {
-  constructor(painter, palette, words) {
+  constructor(painter, palette, words, triad) {
+    this.triad = triad;
     this.p = painter;
     this.c = palette;
     this.words = words;
-    this._parts = [this._tunnel, this._card, this._triad, null, this._spiral];
+    this._parts = { tunnel: this._tunnel, rune: this._card, cafe: this._cafe, triad: this._triad, spiral: this._spiral };
   }
 
-  draw(k, e, t, view) {
+  draw(name, e, t, view) {
     if (e <= 0) return;
-    if (k === 3) this.words.draw(e, t, view);
-    else this._parts[k].call(this, e, t, view.R);
+    if (name === 'words') this.words.draw(e, t, view);
+    else this._parts[name].call(this, e, t, view.R);
   }
 
   _tunnel(e, t, R) {
@@ -56,6 +58,40 @@ CW.SceneArt = class SceneArt {
     this._dots(l, e, t, R);
   }
 
+  _cafe(e, t, R) {
+    const { card, fg, gold, brand } = this.c, g = this.p.g, l = [], { TAU } = CW.math;
+    this._grow(e, () => {
+      g.fillStyle = card;
+      g.strokeStyle = gold;
+      g.lineWidth = 2;
+      g.beginPath();
+      g.moveTo(-R * .6, -R * .12);
+      g.lineTo(R * .6, -R * .12);
+      g.quadraticCurveTo(R * .56, R * .74, R * .2, R * .78);
+      g.lineTo(-R * .2, R * .78);
+      g.quadraticCurveTo(-R * .56, R * .74, -R * .6, -R * .12);
+      g.fill();
+      g.stroke();
+    });
+    this._line(l, -.6, -.12, .6, -.12, 23, .03, fg, t);                    // 杯口
+    for (let i = 0; i < 14; i++) {                                          // 把手
+      const a = i / 13 * Math.PI - Math.PI / 2;
+      l.push([.62 + .26 * Math.cos(a), .22 + .22 * Math.sin(a), .035, fg, i / 13]);
+    }
+    this._line(l, -.78, .94, .78, .94, 25, .028, brand, t);                 // 杯盤
+    for (let s = 0; s < 3; s++) {                                           // 熱氣
+      for (let i = 0; i < 14; i++) {
+        const u = ((i + t * 2.2) % 14) / 14;
+        l.push([(s - 1) * .3 + Math.sin(u * 6 + t * 1.6 + s) * .09, -.28 - u * .8, .042 * (1 - u) + .006, gold, u]);
+      }
+    }
+    for (let i = 0; i < 12; i++) {                                          // 從兩邊飄進來的訂單
+      const u = (i / 12 + t * .12) % 1, side = i % 2 ? 1 : -1;
+      l.push([side * (1.3 - .6 * u), .6 - .5 * Math.sin(u * TAU / 2) + (i % 3) * .07, .035 * Math.sin(u * TAU / 2) + .004, brand, u]);
+    }
+    this._dots(l, e, t, R);
+  }
+
   _triad(e, t, R) {
     const { fg, gold, brand, brand2, bg } = this.c, { TAU, lerp } = CW.math;
     const P = [[0, -.8], [-.8, .55], [.8, .55]], l = [];
@@ -79,10 +115,10 @@ CW.SceneArt = class SceneArt {
       g.scale(q[2], q[2]);
       this.p.dot(0, 0, R * .27 * (1 + .04 * Math.sin(t * 2 + s * 2)), [brand, brand2, gold][s]);
       g.fillStyle = bg;
-      g.font = `900 ${R * .23}px "Noto Sans TC",sans-serif`;
+      g.font = `900 ${R * (this.triad[s].length > 1 ? .17 : .23)}px "Noto Sans TC",sans-serif`;
       g.textAlign = 'center';
       g.textBaseline = 'middle';
-      g.fillText('芯睿心'[s], 0, R * .01);
+      g.fillText(this.triad[s], 0, R * .01);
       g.restore();
     });
   }

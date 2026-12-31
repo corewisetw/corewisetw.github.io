@@ -17,14 +17,15 @@ async (page) => {
   const ready = () => page.waitForFunction(() => window.CW && CW.ready, null, { timeout: 10000 });
   const introDone = () => page.waitForFunction(() => !document.documentElement.classList.contains('loading') && !CW.director.intro, null, { timeout: 15000 });
   const sceneShown = id => page.waitForFunction(i => { const s = document.getElementById(i), c = getComputedStyle(s); return c.visibility === 'visible' && +c.opacity > .99; }, id, { timeout: 12000 }).then(() => true, () => false);
-  const IDS = ['top', 'products', 'about', 'contact', 'share'];
+  const IDS = ['top', 'products', 'dashun', 'about', 'contact', 'share'];
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(url(), { waitUntil: 'load' });
   await ready();
 
   // ── A. 基本健康 ──
-  ok('A1 標題含「芯睿」', (await page.title()).includes('芯睿'));
+  const EN = new URL(SITE).pathname.startsWith('/en/');
+  ok('A1 標題與語言正確', (await page.title()).includes('CoreWise') && await page.evaluate(() => document.documentElement.lang) === (EN ? 'en' : 'zh-Hant'));
 
   // ── E. 開場:播放中有「略過開場」,自己跑完會出現首頁;按略過立刻出現 ──
   ok('E1 開場中顯示略過鈕、導覽隱藏', await page.evaluate(() => getComputedStyle(document.getElementById('skip')).display !== 'none' && getComputedStyle(document.querySelector('header.top')).visibility === 'hidden'));
@@ -42,7 +43,7 @@ async (page) => {
   ok('H2 章節點轉場到產品場景', await sceneShown('products'));
   await page.waitForFunction(() => !CW.director.warp);
   await page.mouse.wheel(0, 900 * 2.2); // 一個場景的捲動距離
-  ok('H3 滑鼠捲動會換場景', await sceneShown('about'));
+  ok('H3 滑鼠捲動會換場景', await sceneShown('dashun'));
 
   // ── C / D. 連結、按鈕 ──
   const links = await page.evaluate(() => [...document.querySelectorAll('a,button')].map(el => {
@@ -69,20 +70,24 @@ async (page) => {
     const src = document.querySelector('meta[property="og:image"]')?.content;
     if (!src) return 'no og:image';
     const u = new URL(src), img = new Image();
-    img.src = u.pathname.slice(1) + u.search; // 用本站相對路徑載,本機也測得到
+    img.src = u.pathname + u.search; // 用本站路徑載,本機也測得到
     await img.decode().catch(() => {});
     return `${img.naturalWidth}x${img.naturalHeight}`;
   });
   ok('O1 og:image 存在且為 1200×630', og === '1200x630', og);
 
+  const shop = await page.evaluate(() => [...document.querySelectorAll('a[href*="dashun"]')].map(a => a.href));
+  ok('N2 店家作品連到 https://dashun.corewise.me/', shop.includes('https://dashun.corewise.me/'), shop.join(','));
+
   // ── G. 複製連結 ──
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-  await page.locator('#dots button').nth(4).click();
+  await page.locator('#dots button').nth(5).click();
   await sceneShown('share');
   await page.locator('[data-action="copy"]').click();
   await page.waitForTimeout(200);
   const copied = await page.evaluate(async () => ({ said: document.getElementById('said').textContent, clip: await navigator.clipboard.readText().catch(() => null) }));
-  ok('G1 複製連結有回饋、剪貼簿是官網網址', copied.said === '已複製連結' && (copied.clip === null || copied.clip === 'https://corewise.me/'), JSON.stringify(copied));
+  const want = await page.evaluate(() => ({ said: CW.config.COPY_OK, url: CW.config.SITE_URL }));
+  ok('G1 複製連結有回饋、剪貼簿是本語言的網址', copied.said === want.said && want.url === 'https://corewise.me/' + (EN ? 'en/' : '') && (copied.clip === null || copied.clip === want.url), JSON.stringify(copied));
 
   // ── F. QR ──
   const qr = await page.waitForFunction(() => { const b = document.getElementById('qr'), i = b.querySelector('img'), r = i.getBoundingClientRect(); return getComputedStyle(b).visibility === 'visible' && i.complete && i.naturalWidth === 200 && r.width >= 90 ? Math.round(r.width) : false; }, null, { timeout: 5000 }).then(h => h.jsonValue(), () => 0);
@@ -96,12 +101,27 @@ async (page) => {
     ok(`L #${id} 直達、不播開場`, await sceneShown(id) && await page.evaluate(() => !document.documentElement.classList.contains('loading')));
   }
 
+  // ── R. 多語系:切換鈕換到另一語言、停在同一場景;hreflang 兩邊都有 ──
+  const alternates = await page.evaluate(() => [...document.querySelectorAll('link[rel="alternate"][hreflang]')].map(l => l.hreflang + '=' + l.href));
+  ok('R1 hreflang 有中英文', alternates.includes('zh-Hant=https://corewise.me/') && alternates.includes('en=https://corewise.me/en/'), alternates.join(' '));
+  await page.setViewportSize({ width: 360, height: 640 });
+  await page.goto(url('#about'), { waitUntil: 'load' });
+  await ready();
+  await sceneShown('about');
+  ok('R2 手機上語言切換鈕看得到', await page.locator('a.lang').isVisible());
+  await page.locator('a.lang').click();
+  await page.waitForURL(u => u.pathname.startsWith('/en/') !== EN, { timeout: 8000 }).catch(() => {});
+  await ready();
+  const switched = new URL(page.url());
+  ok('R3 切換語言後停在同一場景', switched.pathname.startsWith('/en/') !== EN && switched.hash === '#about' && await sceneShown('about'), switched.pathname + switched.hash);
+  await page.setViewportSize({ width: 1280, height: 900 });
+
   // ── B / H. 各種視窗:每個場景都放得下(不壓導覽、章節點、QR),無橫向溢出 ──
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.goto(url(), { waitUntil: 'load' });
   await ready();
   ok('M1 減少動態:不播開場、首頁直接可見', await sceneShown('top') && await page.locator('#skip').isHidden());
-  for (const [w, h] of [[1440, 900], [1280, 650], [768, 1024], [414, 896], [375, 667], [360, 640]]) {
+  for (const [w, h] of [[1440, 900], [1280, 650], [768, 1024], [414, 896], [390, 844], [375, 667], [360, 640], [327, 664]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(250);
     const bad = [];
@@ -116,6 +136,8 @@ async (page) => {
         const dots = document.getElementById('dots').getBoundingClientRect().top;
         const q = document.getElementById('qr').getBoundingClientRect();
         const out = [];
+        /* 手機:圖 + 文字不能全擠在上半部,文字下方留白不超過畫面的 1/4 */
+        if (innerWidth <= 760 && dots - bottom > innerHeight * .25) out.push(`下方空白${Math.round(dots - bottom)}px`);
         if (top < head) out.push(`壓導覽${Math.round(head - top)}px`);
         if (bottom > dots + 1) out.push(`壓章節點${Math.round(bottom - dots)}px`);
         if (id === 'share' && boxes.some(r => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) out.push('QR 蓋到文字');
@@ -124,7 +146,7 @@ async (page) => {
       }, IDS[k]);
       if (issue) bad.push(IDS[k] + ':' + issue);
     }
-    ok(`B ${w}×${h} 五個場景版面正常`, bad.length === 0, bad.join(' / '));
+    ok(`B ${w}×${h} 各場景版面正常`, bad.length === 0, bad.join(' / '));
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
@@ -134,7 +156,7 @@ async (page) => {
     const lum = n => { const h = css.getPropertyValue(n).trim(); const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
     const pairs = [];
-    for (const bg of ['--bg', '--card', '--scene-products', '--scene-contact']) for (const fg of ['--fg', '--muted', '--brand']) pairs.push([fg, bg]);
+    for (const bg of ['--bg', '--card', '--scene-products', '--scene-shop', '--scene-contact']) for (const fg of ['--fg', '--muted', '--brand']) pairs.push([fg, bg]);
     pairs.push(['--on-brand', '--brand'], ['--on-brand', '--brand-2']);
     return pairs.map(([f, b]) => [f + '/' + b, ratio(f, b)]).filter(([, r]) => !(r >= 4.5)).map(([k, r]) => k + '=' + r.toFixed(2));
   });
@@ -142,8 +164,8 @@ async (page) => {
 
   // ── P. 字型子集涵蓋頁面上所有的字(漏字就跑 node scripts/fonts.mjs) ──
   const missing = await page.evaluate(async () => {
-    const have = new Set(await (await fetch('assets/fonts/charset.txt', { cache: 'no-store' })).text());
-    const text = document.body.textContent + [...document.querySelectorAll('[aria-label],[alt]')].map(e => (e.getAttribute('aria-label') || '') + (e.getAttribute('alt') || '')).join('') + CW.config.COPY_OK + CW.config.COPY_FAIL + CW.Words.LINES.join('') + '芯睿心';
+    const have = new Set(await (await fetch('/assets/fonts/charset.txt', { cache: 'no-store' })).text());
+    const text = document.body.textContent + [...document.querySelectorAll('[aria-label],[alt]')].map(e => (e.getAttribute('aria-label') || '') + (e.getAttribute('alt') || '')).join('') + CW.config.COPY_OK + CW.config.COPY_FAIL + CW.config.WORDS.join('') + CW.config.TRIAD.join('');
     return [...new Set(text)].filter(c => c >= ' ' && !have.has(c)).join('');
   });
   ok('P1 字型子集沒有缺字', missing === '', missing);
