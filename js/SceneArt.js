@@ -9,12 +9,22 @@
 window.CW = window.CW || {};
 
 CW.SceneArt = class SceneArt {
+  /** 各圖形實際畫到哪裡(R 的倍數,含光暈):[左右半寬, 中心以上, 中心以下]。改圖形要重量。 */
+  static BOX = { tunnel: [1, 1, 1], rune: [1.16, .92, .92], cafe: [1.32, 1.1, 1.02], triad: [1.09, 1.09, .84], spiral: [1.46, 1.46, 1.46] };
+
   constructor(painter, palette, words, triad) {
     this.triad = triad;
     this.p = painter;
     this.c = palette;
     this.words = words;
     this._parts = { tunnel: this._tunnel, rune: this._card, cafe: this._cafe, triad: this._triad, spiral: this._spiral };
+  }
+
+  /** 圖形未縮放時的大小(px):{ half 半寬, up 中心以上, down 中心以下 } */
+  box(name, view) {
+    if (name === 'words') return this.words.box(view);
+    const [half, up, down] = CW.SceneArt.BOX[name];
+    return { half: half * view.R, up: up * view.R, down: down * view.R };
   }
 
   draw(name, e, t, view) {
@@ -162,6 +172,7 @@ CW.SceneArt = class SceneArt {
     if (q <= 0) return;
     const g = this.p.g;
     g.save();
+    g.globalAlpha = 1; // 前一顆星 / 光暈留下的透明度會讓外框忽淡忽亮
     g.rotate((1 - q) * -1.4);
     g.scale(q, q);
     draw();

@@ -136,8 +136,6 @@ async (page) => {
         const dots = document.getElementById('dots').getBoundingClientRect().top;
         const q = document.getElementById('qr').getBoundingClientRect();
         const out = [];
-        /* 手機:圖 + 文字不能全擠在上半部,文字下方留白不超過畫面的 1/4 */
-        if (innerWidth <= 760 && dots - bottom > innerHeight * .25) out.push(`下方空白${Math.round(dots - bottom)}px`);
         if (top < head) out.push(`壓導覽${Math.round(head - top)}px`);
         if (bottom > dots + 1) out.push(`壓章節點${Math.round(bottom - dots)}px`);
         if (id === 'share' && boxes.some(r => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) out.push('QR 蓋到文字');
@@ -147,6 +145,62 @@ async (page) => {
       if (issue) bad.push(IDS[k] + ':' + issue);
     }
     ok(`B ${w}×${h} 各場景版面正常`, bad.length === 0, bad.join(' / '));
+  }
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
+
+  // ── S. 間距規範(redline):量畫布上圖形的實際邊界與文字的距離 ──
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  await page.goto(url(), { waitUntil: 'load' });
+  await ready();
+  await page.evaluate(() => document.fonts.ready);
+  for (const [w, h] of [[320, 568], [360, 640], [360, 730], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
+    await page.setViewportSize({ width: w, height: h });
+    await page.waitForTimeout(300);
+    const bad = [];
+    for (const id of IDS) {
+      await page.evaluate(i => CW.director.jump(CW.director.ids.indexOf(i)), id);
+      await sceneShown(id);
+      const issue = await page.evaluate(id => {
+        const d = CW.director, stars = d.stage.sky.stars;
+        d.stage.sky.stars = () => {};           // 星星不算圖形
+        d.paint(0);
+        const cv = d.painter.canvas, px = cv.getContext('2d').getImageData(0, 0, cv.width, cv.height).data, q = cv.width / cv.clientWidth;
+        d.stage.sky.stars = stars;
+        let l = 1e9, t = 1e9, r = -1, b = -1;
+        for (let y = 0; y < cv.height; y++) for (let x = 0; x < cv.width; x++) {
+          const i = (y * cv.width + x) * 4;
+          if (Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]) > 40) { l = Math.min(l, x); r = Math.max(r, x); t = Math.min(t, y); b = Math.max(b, y); }
+        }
+        const art = { left: l / q, top: t / q, right: r / q, bottom: b / q };
+        const sc = document.getElementById(id);
+        const kids = [...sc.children].filter(c => !c.classList.contains('words')).map(c => c.getBoundingClientRect()).filter(k => k.height > 1);
+        const top = kids[0].top, bottom = kids[kids.length - 1].bottom, box = sc.getBoundingClientRect();
+        const head = document.querySelector('header.top').getBoundingClientRect().bottom;
+        const dots = document.getElementById('dots').getBoundingClientRect().top;
+        const out = [], need = (name, value, min) => { if (value < min - .5) out.push(`${name} ${Math.round(value)}<${min}`); };
+        if ([...document.querySelectorAll('header.top nav a, .logo')].some(a => a.getClientRects().length && a.getBoundingClientRect().height > 44)) out.push('導覽列折行');
+        if (matchMedia(CW.Layout.STACKED).matches) {
+          const tiny = Math.min(...[...sc.querySelectorAll('p, li span')].map(n => parseFloat(getComputedStyle(n).fontSize)));
+          need('內文字級', tiny, 10.5);
+          need('導覽→圖', art.top - head, 20);
+          need('圖→文字', top - art.bottom, 28);
+          need('文字→章節點', dots - bottom, 20);
+          if (Math.abs((art.top - head) - (dots - bottom)) > 28) out.push(`上下不平衡 ${Math.round(art.top - head)}/${Math.round(dots - bottom)}`);
+          kids.slice(1).forEach((k, i) => need('行距', k.top - kids[i].bottom, 8));
+        } else {
+          const left = sc.classList.contains('l');
+          need('圖→視窗邊', left ? innerWidth - art.right : art.left, 60);
+          need('圖→文字欄', left ? art.left - box.right : box.left - art.right, 60);
+          need('圖→導覽', art.top - head, 40);
+          need('圖→章節點', dots - art.bottom, 40);
+          const off = (art.top + art.bottom) / 2 - (top + bottom) / 2;
+          if (Math.abs(off) > 24) out.push(`圖文中線差 ${Math.round(off)}`);
+        }
+        return out.join('、');
+      }, id);
+      if (issue) bad.push(id + ':' + issue);
+    }
+    ok(`S ${w}×${h} 間距符合規範`, bad.length === 0, bad.join(' / '));
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 

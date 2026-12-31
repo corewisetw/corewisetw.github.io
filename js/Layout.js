@@ -3,21 +3,26 @@
    輸出 view:{ W, H, small, R, A(各場景圖形中心), AS(圖形縮放) }
    並讓文字放得下(縮小 --f)、擺好 QR、撐開捲動高度。
    只在尺寸改變時執行(會觸發 reflow,不要放進動畫迴圈)。
-   用法:const layout = new CW.Layout({ scenes, qr, space }); layout.compute()
+   用法:const layout = new CW.Layout({ scenes, qr, space, art }); layout.compute()
    圖形種類讀 scenes[k].dataset.art,左右位置看 .l / .r。
-   手機:圖和文字依剩下的高度上下分散,避免全擠在上半部。
+   間距規範(docs/DESIGN.md §5,smoke S 項會量):
+     直向堆疊(手機、直式平板):導覽→圖、文字→章節點 ≥ 32(矮螢幕 22)且相等;圖→文字 32~88。
+     左右並排(電腦):圖離視窗邊、離文字欄至少一個 --margin;圖與文字同一條水平中線。
    ============================================================ */
 window.CW = window.CW || {};
 
 CW.Layout = class Layout {
-  static TOP = 58;
-  static BOT = 56;
-  /** 各種圖形需要的半高(R 的倍數) */
-  static NEED = { tunnel: 1.08, rune: 1.02, cafe: 1.12, triad: 1.12, spiral: 1.47 };
+  /** 導覽列高度、章節點上緣到視窗底 */
+  static TOP = 56;
+  static BOT = 50;
+  /** 直向堆疊版面的條件;css/layout.css、components.css 與 smoke 用同一句 */
+  static STACKED = '(max-width:760px),(orientation:portrait) and (max-width:1100px)';
+  static GAP = [32, 88];
   /** 手機網址列收合造成的高度變化小於這個值,就不改捲動高度(避免畫面跳動) */
   static HEIGHT_SLACK = 160;
 
-  constructor({ scenes, qr, space }) {
+  constructor({ scenes, qr, space, art }) {
+    this.art = art;
     this.scenes = scenes;
     this.qr = qr;
     this.space = space;
@@ -28,12 +33,12 @@ CW.Layout = class Layout {
 
   compute() {
     const W = document.documentElement.clientWidth, H = window.innerHeight;
-    const small = W <= 760, N = this.scenes.length;
-    const R = small ? Math.min(W * .33, H * (H <= 700 ? .13 : .165)) : Math.min(W * .19, H * .33);
-    /* 文字在左,圖形就在右;手機一律置中,高度在 _fit 決定 */
-    const A = this.scenes.map(s => [W * (small ? .5 : s.classList.contains('l') ? .73 : .28), H * (small ? .25 : .5)]);
-    this.view = { W, H, small, R, A, AS: this.scenes.map(() => 1) };
+    const small = matchMedia(CW.Layout.STACKED).matches, N = this.scenes.length;
+    const R = small ? Math.min(W * .33, H * (H <= 700 ? .13 : .165)) : Math.min(W * .17, H * .29);
+    /* 中心與縮放在 _fit 決定 */
+    this.view = { W, H, small, R, A: this.scenes.map(() => [W / 2, H / 2]), AS: this.scenes.map(() => 1) };
     this._fit();
+    this._placeQr();
     if (W !== this._base.w || Math.abs(H - this._base.h) > CW.Layout.HEIGHT_SLACK) {
       this._base = { w: W, h: H };
       this.sceneHeight = H * 2.2;
@@ -43,42 +48,79 @@ CW.Layout = class Layout {
   }
 
   _fit() {
-    const { W, H, small, R, A, AS } = this.view, { TOP, BOT, NEED } = CW.Layout;
-    const room = H - TOP - BOT;
+    const { TOP, BOT } = CW.Layout, { H, small } = this.view;
     this.scenes.forEach((s, k) => {
-      let f = 1;
-      s.style.setProperty('--f', f);
       s.style.setProperty('--air', '0px');
       s.style.top = s.style.bottom = '';
-      const tall = () => {
-        s.style.height = 'auto';
-        s.style.bottom = 'auto';
-        const h = s.offsetHeight;
-        s.style.height = s.style.bottom = '';
-        return h;
-      };
-      const max = small ? room - H * .2 : room;
-      let th = tall();
-      while (th > max && f > .6) {
-        f -= .04;
-        s.style.setProperty('--f', f.toFixed(2));
-        th = tall();
-      }
-      if (!small) return;
-      const art = s.dataset.art;
-      const half = art === 'words' ? Math.min(W * .187, H * .105) * 1.35 : NEED[art] * R;
-      AS[k] = Math.max(.3, Math.min(1, (room - th - 24) / (2 * half)));
-      const artH = 2 * half * AS[k];
-      /* 有多的高度:一部分給行距,其餘分給上、中、下 */
-      const air = Math.max(0, Math.min(10, (room - artH - th) * .2 / Math.max(1, s.children.length - 1)));
-      s.style.setProperty('--air', air.toFixed(1) + 'px');
-      th = tall();
-      const free = Math.max(0, room - artH - th), pad = free * .3;
-      A[k][1] = TOP + pad + artH / 2;
-      s.style.top = Math.round(TOP + pad + artH + (free - 2 * pad)) + 'px';
+      if (small) this._stack(s, k, H - TOP - BOT);
+      else this._sideBySide(s, k, H - TOP - BOT);
     });
+  }
+
+  /** 把文字縮到 max 以內,回傳高度 */
+  _textHeight(s, max) {
+    const tall = () => {
+      s.style.height = 'auto';
+      s.style.bottom = 'auto';
+      const h = s.offsetHeight;
+      s.style.height = s.style.bottom = '';
+      return h;
+    };
+    let f = 1;
+    s.style.setProperty('--f', f);
+    let th = tall();
+    while (th > max && f > .6) {
+      f -= .04;
+      s.style.setProperty('--f', f.toFixed(2));
+      th = tall();
+    }
+    return th;
+  }
+
+  /** 手機:圖在上、文字在下 */
+  _stack(s, k, room) {
+    const { TOP, GAP } = CW.Layout, { W, H, A, AS } = this.view;
+    const PAD = H <= 700 ? 22 : 32;
+    const box = this.art.box(s.dataset.art, this.view), artH = box.up + box.down, min = 2 * PAD + GAP[0];
+    /* 字優先:圖最少保留 H*.16,其餘給文字 */
+    let th = this._textHeight(s, room - min - H * .16);
+    const fit = () => Math.max(.3, Math.min(1, (room - th - min) / artH, (W - 32) / (2 * box.half)));
+    let z = fit();
+    /* 有多的高度:先給一點行距,再給圖文間距,剩下上下平分 */
+    const air = Math.max(0, Math.min(8, (room - th - artH * z - min) * .2 / Math.max(1, s.children.length - 1)));
+    if (air > 0) {
+      s.style.setProperty('--air', air.toFixed(1) + 'px');
+      s.style.height = 'auto';
+      s.style.bottom = 'auto';
+      th = s.offsetHeight;
+      s.style.height = s.style.bottom = '';
+      z = fit();
+    }
+    const extra = Math.max(0, room - th - artH * z - min);
+    const gap = Math.min(GAP[1], GAP[0] + extra * .4);
+    const pad = Math.max(0, (room - th - artH * z - gap) / 2);
+    AS[k] = z;
+    A[k] = [W / 2, TOP + pad + box.up * z];
+    s.style.top = Math.round(TOP + pad + artH * z + gap) + 'px';
+  }
+
+  /** 電腦:文字一側、圖在另一側剩下空間的正中央 */
+  _sideBySide(s, k, room) {
+    const { W, H, A, AS } = this.view;
+    this._textHeight(s, room - 32);
+    const margin = Math.max(32, Math.min(96, W * .06)), left = s.classList.contains('l');
+    const rect = s.getBoundingClientRect();
+    const from = left ? rect.right + margin : margin, to = left ? W - margin : rect.left - margin;
+    const box = this.art.box(s.dataset.art, this.view), artH = box.up + box.down;
+    const z = Math.max(.3, Math.min(1, (to - from) / (2 * box.half), (room - 112) / artH, H * .68 / artH));
+    AS[k] = z;
+    A[k] = [(from + to) / 2, H / 2 + (box.up - box.down) / 2 * z];
+  }
+
+  _placeQr() {
+    const { small, R, A, AS } = this.view;
     const last = this.scenes.length - 1;
-    const q = small ? Math.max(108, R * 1.2 * AS[last]) : R * .95;
+    const q = Math.max(120, R * (small ? 1.2 : .95) * AS[last]);
     this.qr.style.width = q + 'px';
     this.qr.style.left = A[last][0] + 'px';
     this.qr.style.top = A[last][1] + 'px';

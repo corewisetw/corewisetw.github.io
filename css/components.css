@@ -19,7 +19,7 @@ h1 span{display:block}
 .btn.main{border:0;background:linear-gradient(90deg,var(--brand),var(--brand-2));color:var(--on-brand)}
 
 /* ---- 導覽按鈕 ---- */
-header.top nav a{color:var(--muted);font-size:14px;font-weight:500;padding:9px 12px;border-radius:99px;text-decoration:none}
+header.top nav a{white-space:nowrap;color:var(--muted);font-size:14px;font-weight:500;padding:9px 12px;border-radius:99px;text-decoration:none}
 header.top nav a.main{background:linear-gradient(90deg,var(--brand),var(--brand-2));color:var(--on-brand)}
 
 /* ---- 略過開場 ---- */
@@ -35,19 +35,24 @@ header.top nav a.main{background:linear-gradient(90deg,var(--brand),var(--brand-
 .scene li b{display:block;font-size:calc(16px * var(--f))}
 .scene li span{display:block;font-size:calc(14px * var(--f));color:var(--muted);line-height:1.6}
 
+/* 空的回饋列不佔版面(仍留給 aria-live) */
+#said:empty{position:absolute}
+
 /* ---- 章節點(觸控目標 44×36) ---- */
 #dots button{width:44px;height:36px;border:0;background:none;cursor:pointer;padding:0}
 #dots button::before{content:"";display:block;margin:auto;width:8px;height:8px;border-radius:99px;background:var(--fg);opacity:.4}
 #dots button[aria-current="true"]::before{width:24px;opacity:1;background:var(--brand)}
 
-@media (max-width:760px){
+@media (max-width:760px),(orientation:portrait) and (max-width:1100px){
   .row{justify-content:center}
+}
+@media (max-width:760px){
   .scene h1{font-size:calc(29px * var(--f))}
   .scene h2{font-size:calc(25px * var(--f))}
   .scene p{font-size:calc(14px * var(--f));line-height:1.65}
   .scene .btn{font-size:calc(14px * var(--f));padding:calc(9px * var(--f)) 18px}
   .scene .stats b{font-size:calc(21px * var(--f))}
-  .scene ul{gap:calc(6px * var(--f))}
+  .scene ul{gap:calc(10px * var(--f))}
   .scene li b{font-size:calc(14px * var(--f))}
   .scene li span{font-size:calc(12.5px * var(--f));line-height:1.55}
 }
