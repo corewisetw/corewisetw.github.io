@@ -15,6 +15,7 @@
 ## 🔗 產品站點
 | 產品 | Repo | 網址 |
 |---|---|---|
+| 店家合作：cama café 左營大順店 | — | https://dashun.corewise.me/ |
 | 芯睿官網（本 repo） | `corewisetw/corewisetw.github.io` | https://corewise.me/ |
 | 盧恩占卜 | `corewisetw/rune-ai` | https://rune-ai.corewise.me/ （舊 `corewise.me/rune/` 已 301 轉過去） |
 
@@ -49,12 +50,13 @@ node pool-run.mjs checks/ui-smoke.mjs       # 有常駐 BrowserPool(:9302)時,�
 | 代號 | 驗什麼 | 為何重要 |
 |---|---|---|
 | A | 無 JS 錯誤、無 4xx 資源、標題正確 | 基本健康 |
-| B | 六種視窗 × 五個場景：文字不壓導覽 / 章節點 / QR、無橫向溢出 | 固定版面最容易跑版 |
+| B | 六種視窗 × 各場景：文字不壓導覽 / 章節點 / QR、無橫向溢出 | 固定版面最容易跑版 |
 | C / D | 連結目標有效、按鈕有行為、沒有瀏覽器預設樣式外洩 | 死連結 / 按鈕不一致 |
 | E / M | 開場會自己跑完、可略過；「減少動態」時不播 | 不能卡住使用者 |
 | F / G | 分享場景的 QR 有顯示、複製連結有回饋 | 分享功能 |
 | H | 導覽、章節點、滾輪都能換場景 | 導覽功能 |
-| J / N | 信箱一致、盧恩占卜連到 https://rune-ai.corewise.me/ | 聯絡與產品連結 |
+| J / N | 信箱一致、盧恩占卜與店家作品連結正確 | 聯絡與產品連結 |
+| R | 語言切換、hreflang（中文與 /en/ 兩版都跑全套） | 多語系 |
 | K | 文字對比 ≥ 4.5（含各場景底色） | 可讀性 |
 | L | `#products` `#about` `#contact` 直達 | 舊連結不能壞 |
 | O | `og:image` 存在且 1200×630 | 分享到社群要有預覽圖 |
@@ -90,7 +92,8 @@ node checks/run-local.mjs perf-check         # 或 node pool-run.mjs checks/perf
 - **畫布效能**：點一顆一顆畫（併成大路徑實測更慢）；光暈用貼圖，不要每顆建 gradient；動畫迴圈裡不要讀版面（offsetHeight 之類）、DOM 沒變就不寫。
 - **畫布顏色也走 `css/tokens.css`**，且必須是 `#rrggbb`。
 - **腳本一律 `defer`**；不要寫 inline `onclick` / 內嵌 `<style>`：行為放 `js/` class、樣式放 `css/`。
-- 新增產品：改 `#products` 場景的文字與連結；要更多產品得先決定版面（現在一個場景放一個作品）。
+- **多語系**：中文 `index.html` 是唯一版型，`en/index.html` 由 `stamp.mjs` 產生，不要手改；改中文文案要同步 `scripts/i18n/en.mjs`。
+- 新增作品：加一個 `.scene`（見 `docs/ARCHITECTURE.md` §4）。不放「即將推出」佔位。
 
 ---
 

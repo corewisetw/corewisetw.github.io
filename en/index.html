@@ -11,7 +11,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="en_US" />
 <meta property="og:url" content="https://corewise.me/en/" />
-<meta property="og:image" content="https://corewise.me/assets/og-en.jpg?v=005ea83a" />
+<meta property="og:image" content="https://corewise.me/assets/og-en.jpg?v=a89c970c" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="CoreWise: we turn ideas into useful, beautiful products" />
@@ -29,56 +29,62 @@
     addEventListener('load', function () { if (!(window.CW && CW.ready)) d.classList.remove('js', 'loading'); });
   })(document.documentElement);
 </script>
-<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-tc-subset.woff2?v=ad109999" crossorigin />
-<link rel="stylesheet" href="../css/tokens.css?v=b1898897" />
-<link rel="stylesheet" href="../css/base.css?v=a40f0962" />
-<link rel="stylesheet" href="../css/layout.css?v=63b4bf78" />
-<link rel="stylesheet" href="../css/components.css?v=bc72baec" />
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-tc-subset.woff2?v=5a55f5b4" crossorigin />
+<link rel="stylesheet" href="../css/tokens.css?v=9b473fb0" />
+<link rel="stylesheet" href="../css/base.css?v=21df6e5a" />
+<link rel="stylesheet" href="../css/layout.css?v=2faf4b84" />
+<link rel="stylesheet" href="../css/components.css?v=3425adf2" />
 </head>
 <body>
 
 <canvas id="cv" aria-hidden="true"></canvas>
 
 <header class="top">
-  <a class="logo" href="#top" data-go="0">
+  <a class="logo" href="#top" data-go="top">
     <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M11 1l10 5.5v11L11 23 1 17.500v-11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="12" r="3" fill="currentColor"/></svg>
     芯睿 CoreWise
   </a>
   <nav aria-label="Main menu">
-    <a href="#products" data-go="1">Products</a>
-    <a href="#about" data-go="2">About</a>
-    <a href="#share" data-go="4">Contact</a>
+    <a href="#products" data-go="products">Products</a>
+    <a href="#about" data-go="about">About</a>
+    <a href="#share" data-go="share">Contact</a>
     <a class="lang" href="../" hreflang="zh-Hant" lang="zh-Hant">中文</a>
-    <a class="main" href="#contact" data-go="3">Work with us</a>
+    <a class="main" href="#contact" data-go="contact">Work with us</a>
   </nav>
 </header>
 <button id="skip" type="button" data-action="skip">Skip intro</button>
 
 <main>
-  <section class="scene l" id="top">
+  <section class="scene l" id="top" data-art="tunnel" data-bg="--bg" data-accent="--brand">
     <div class="kicker">Digital product studio</div>
     <h1><span>We turn ideas into</span><span><em class="grad">useful, beautiful</em> products</span></h1>
     <p>CoreWise is a digital studio that cares about details. From everyday tools to AI and automation, we polish every idea into something worth using.</p>
     <div class="row">
-      <a class="btn main" href="#products" data-go="1">See our work</a>
-      <a class="btn" href="#contact" data-go="3">Let's talk</a>
+      <a class="btn main" href="#products" data-go="products">See our work</a>
+      <a class="btn" href="#contact" data-go="contact">Let's talk</a>
     </div>
     <div class="stats">
-      <div><b>1</b><span>Product live</span></div>
+      <div><b>2</b><span>Product live</span></div>
       <div><b>∞</b><span>In the works</span></div>
       <div><b>100%</b><span>Made in-house</span></div>
     </div>
   </section>
 
-  <section class="scene r" id="products">
+  <section class="scene r" id="products" data-art="rune" data-bg="--scene-products" data-accent="--brand">
     <div class="kicker">PRODUCTS · OUR WORK</div>
     <h2>Rune Divination</h2>
     <p>An immersive Norse rune reading on the web. Shuffle, flip and interpret in one ritual-like flow.</p>
     <div class="row"><a class="btn main" href="https://rune-ai.corewise.me/" target="_blank" rel="noopener">Open Rune →</a></div>
-    <div class="soon">Next product · coming soon</div>
   </section>
 
-  <section class="scene l" id="about">
+  <section class="scene l" id="dashun" data-art="cafe" data-bg="--scene-shop" data-accent="--gold">
+    <div class="kicker">PRODUCTS · FOR SHOPS</div>
+    <h2>cama café Dashun store</h2>
+    <p>A website for a coffee shop: SEO so people nearby can find it, and an ordering system to take their orders.</p>
+    <div class="row"><a class="btn main" href="https://dashun.corewise.me/" target="_blank" rel="noopener">Visit the shop site →</a></div>
+  </section>
+
+  <section class="scene r" id="about" data-art="triad" data-bg="--bg" data-accent="--gold">
     <div class="kicker">PHILOSOPHY</div>
     <h2>Made with heart</h2>
     <p>芯 is core technology, 睿 is insight, and it all starts with 心, the heart.</p>
@@ -89,9 +95,9 @@
     </ul>
   </section>
 
-  <section class="scene r" id="contact">
+  <section class="scene l" id="contact" data-art="words" data-bg="--scene-contact" data-accent="--brand-2">
     <div class="kicker">TOGETHER</div>
-    <h2 class="words">Got an idea? Build it with us?</h2>
+    <h2 class="words">Got an idea? Let's build it!</h2>
     <p>A partnership, a product idea or just a chat: we would love to hear from you.</p>
     <!--email_off-->
     <div class="row"><a class="btn main" href="mailto:corewise999@corewise.me">Email us</a></div>
@@ -99,7 +105,7 @@
     <!--/email_off-->
   </section>
 
-  <section class="scene l" id="share">
+  <section class="scene r" id="share" data-art="spiral" data-bg="--bg" data-accent="--brand">
     <div class="kicker">SHARE</div>
     <h2>Share CoreWise</h2>
     <p>Scan the QR code or copy the link to introduce us to a friend.</p>
@@ -114,17 +120,17 @@
 <nav id="dots" aria-label="Sections"></nav>
 <div id="space"></div>
 
-<script defer src="../js/config.js?v=82fc4698"></script>
+<script defer src="../js/config.js?v=0bd806dc"></script>
 <script defer src="../js/Painter.js?v=80293aa7"></script>
 <script defer src="../js/Sky.js?v=8d24e128"></script>
 <script defer src="../js/Comet.js?v=989af39d"></script>
-<script defer src="../js/SceneArt.js?v=f0364cf2"></script>
-<script defer src="../js/Words.js?v=251bb5d4"></script>
-<script defer src="../js/Stage.js?v=9d4d9580"></script>
-<script defer src="../js/Layout.js?v=ce4dcbc2"></script>
+<script defer src="../js/SceneArt.js?v=b8734d3a"></script>
+<script defer src="../js/Words.js?v=4029bb62"></script>
+<script defer src="../js/Stage.js?v=0896a5cc"></script>
+<script defer src="../js/Layout.js?v=f4789a37"></script>
 <script defer src="../js/SceneUI.js?v=08d678e6"></script>
 <script defer src="../js/Director.js?v=84c72ccb"></script>
 <script defer src="../js/CopyLink.js?v=01d64f52"></script>
-<script defer src="../js/app.js?v=0b91a45a"></script>
+<script defer src="../js/app.js?v=1b472cac"></script>
 </body>
 </html>

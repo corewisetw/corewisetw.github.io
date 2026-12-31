@@ -10,7 +10,7 @@
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="zh_TW" />
 <meta property="og:url" content="https://corewise.me/" />
-<meta property="og:image" content="https://corewise.me/assets/og.jpg?v=a3610950" />
+<meta property="og:image" content="https://corewise.me/assets/og.jpg?v=93ae3b22" />
 <meta property="og:image:width" content="1200" />
 <meta property="og:image:height" content="630" />
 <meta property="og:image:alt" content="芯睿 CoreWise：把想法，做成好用又好看的產品" />
@@ -28,56 +28,62 @@
     addEventListener('load', function () { if (!(window.CW && CW.ready)) d.classList.remove('js', 'loading'); });
   })(document.documentElement);
 </script>
-<link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-tc-subset.woff2?v=ad109999" crossorigin />
-<link rel="stylesheet" href="css/tokens.css?v=b1898897" />
-<link rel="stylesheet" href="css/base.css?v=a40f0962" />
-<link rel="stylesheet" href="css/layout.css?v=63b4bf78" />
-<link rel="stylesheet" href="css/components.css?v=bc72baec" />
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/noto-sans-tc-subset.woff2?v=5a55f5b4" crossorigin />
+<link rel="stylesheet" href="css/tokens.css?v=9b473fb0" />
+<link rel="stylesheet" href="css/base.css?v=21df6e5a" />
+<link rel="stylesheet" href="css/layout.css?v=2faf4b84" />
+<link rel="stylesheet" href="css/components.css?v=3425adf2" />
 </head>
 <body>
 
 <canvas id="cv" aria-hidden="true"></canvas>
 
 <header class="top">
-  <a class="logo" href="#top" data-go="0">
+  <a class="logo" href="#top" data-go="top">
     <svg width="22" height="24" viewBox="0 0 22 24" aria-hidden="true"><path d="M11 1l10 5.5v11L11 23 1 17.500v-11z" fill="none" stroke="currentColor" stroke-width="2"/><circle cx="11" cy="12" r="3" fill="currentColor"/></svg>
     芯睿 CoreWise
   </a>
   <nav aria-label="主選單">
-    <a href="#products" data-go="1">產品</a>
-    <a href="#about" data-go="2">理念</a>
-    <a href="#share" data-go="4">聯絡</a>
+    <a href="#products" data-go="products">產品</a>
+    <a href="#about" data-go="about">理念</a>
+    <a href="#share" data-go="share">聯絡</a>
     <a class="lang" href="en/" hreflang="en" lang="en">EN</a>
-    <a class="main" href="#contact" data-go="3">合作洽談</a>
+    <a class="main" href="#contact" data-go="contact">合作洽談</a>
   </nav>
 </header>
 <button id="skip" type="button" data-action="skip">略過開場</button>
 
 <main>
-  <section class="scene l" id="top">
+  <section class="scene l" id="top" data-art="tunnel" data-bg="--bg" data-accent="--brand">
     <div class="kicker">數位產品工作室 · Digital Studio</div>
     <h1><span>把想法，做成</span><span><em class="grad">好用又好看</em>的產品</span></h1>
     <p>芯睿 CoreWise 是一間專注細節的數位工作室。從日常工具到 AI、系統、自動化流程，我們把每一個點子打磨成真正值得使用的產品。</p>
     <div class="row">
-      <a class="btn main" href="#products" data-go="1">探索產品</a>
-      <a class="btn" href="#contact" data-go="3">聊聊合作</a>
+      <a class="btn main" href="#products" data-go="products">探索產品</a>
+      <a class="btn" href="#contact" data-go="contact">聊聊合作</a>
     </div>
     <div class="stats">
-      <div><b>1</b><span>上線產品</span></div>
+      <div><b>2</b><span>上線產品</span></div>
       <div><b>∞</b><span>正在醞釀</span></div>
       <div><b>100%</b><span>自家打造</span></div>
     </div>
   </section>
 
-  <section class="scene r" id="products">
+  <section class="scene r" id="products" data-art="rune" data-bg="--scene-products" data-accent="--brand">
     <div class="kicker">PRODUCTS · 工作室作品</div>
     <h2>盧恩占卜 Rune</h2>
     <p>沉浸式的北歐盧恩符文占卜。洗牌、翻牌、解讀，一氣呵成的儀式感網頁體驗。</p>
     <div class="row"><a class="btn main" href="https://rune-ai.corewise.me/" target="_blank" rel="noopener">進入產品 →</a></div>
-    <div class="soon">下一個作品 · 即將推出</div>
   </section>
 
-  <section class="scene l" id="about">
+  <section class="scene l" id="dashun" data-art="cafe" data-bg="--scene-shop" data-accent="--gold">
+    <div class="kicker">PRODUCTS · 店家合作</div>
+    <h2>cama café 左營大順店</h2>
+    <p>替店家打造的網站：做好 SEO 行銷讓附近的人搜得到，再用接單系統把訂單接進來。</p>
+    <div class="row"><a class="btn main" href="https://dashun.corewise.me/" target="_blank" rel="noopener">看看店家網站 →</a></div>
+  </section>
+
+  <section class="scene r" id="about" data-art="triad" data-bg="--bg" data-accent="--gold">
     <div class="kicker">PHILOSOPHY</div>
     <h2>用心出發</h2>
     <p>「芯」是核心與技術，「睿」是洞察與智慧，而這一切，都從「用心」開始。</p>
@@ -88,7 +94,7 @@
     </ul>
   </section>
 
-  <section class="scene r" id="contact">
+  <section class="scene l" id="contact" data-art="words" data-bg="--scene-contact" data-accent="--brand-2">
     <div class="kicker">合作</div>
     <h2 class="words">有想法，想一起做？</h2>
     <p>不論是合作提案、產品點子，還是純粹想聊聊，都歡迎找我們。</p>
@@ -98,7 +104,7 @@
     <!--/email_off-->
   </section>
 
-  <section class="scene l" id="share">
+  <section class="scene r" id="share" data-art="spiral" data-bg="--bg" data-accent="--brand">
     <div class="kicker">SHARE</div>
     <h2>把芯睿分享出去</h2>
     <p>掃描 QR Code，或複製連結，一秒把工作室介紹給朋友。</p>
@@ -113,17 +119,17 @@
 <nav id="dots" aria-label="章節"></nav>
 <div id="space"></div>
 
-<script defer src="js/config.js?v=82fc4698"></script>
+<script defer src="js/config.js?v=0bd806dc"></script>
 <script defer src="js/Painter.js?v=80293aa7"></script>
 <script defer src="js/Sky.js?v=8d24e128"></script>
 <script defer src="js/Comet.js?v=989af39d"></script>
-<script defer src="js/SceneArt.js?v=f0364cf2"></script>
-<script defer src="js/Words.js?v=251bb5d4"></script>
-<script defer src="js/Stage.js?v=9d4d9580"></script>
-<script defer src="js/Layout.js?v=ce4dcbc2"></script>
+<script defer src="js/SceneArt.js?v=b8734d3a"></script>
+<script defer src="js/Words.js?v=4029bb62"></script>
+<script defer src="js/Stage.js?v=0896a5cc"></script>
+<script defer src="js/Layout.js?v=f4789a37"></script>
 <script defer src="js/SceneUI.js?v=08d678e6"></script>
 <script defer src="js/Director.js?v=84c72ccb"></script>
 <script defer src="js/CopyLink.js?v=01d64f52"></script>
-<script defer src="js/app.js?v=0b91a45a"></script>
+<script defer src="js/app.js?v=1b472cac"></script>
 </body>
 </html>

@@ -17,7 +17,7 @@ async (page) => {
   const ready = () => page.waitForFunction(() => window.CW && CW.ready, null, { timeout: 10000 });
   const introDone = () => page.waitForFunction(() => !document.documentElement.classList.contains('loading') && !CW.director.intro, null, { timeout: 15000 });
   const sceneShown = id => page.waitForFunction(i => { const s = document.getElementById(i), c = getComputedStyle(s); return c.visibility === 'visible' && +c.opacity > .99; }, id, { timeout: 12000 }).then(() => true, () => false);
-  const IDS = ['top', 'products', 'about', 'contact', 'share'];
+  const IDS = ['top', 'products', 'dashun', 'about', 'contact', 'share'];
 
   await page.setViewportSize({ width: 1280, height: 900 });
   await page.goto(url(), { waitUntil: 'load' });
@@ -43,7 +43,7 @@ async (page) => {
   ok('H2 章節點轉場到產品場景', await sceneShown('products'));
   await page.waitForFunction(() => !CW.director.warp);
   await page.mouse.wheel(0, 900 * 2.2); // 一個場景的捲動距離
-  ok('H3 滑鼠捲動會換場景', await sceneShown('about'));
+  ok('H3 滑鼠捲動會換場景', await sceneShown('dashun'));
 
   // ── C / D. 連結、按鈕 ──
   const links = await page.evaluate(() => [...document.querySelectorAll('a,button')].map(el => {
@@ -76,9 +76,12 @@ async (page) => {
   });
   ok('O1 og:image 存在且為 1200×630', og === '1200x630', og);
 
+  const shop = await page.evaluate(() => [...document.querySelectorAll('a[href*="dashun"]')].map(a => a.href));
+  ok('N2 店家作品連到 https://dashun.corewise.me/', shop.includes('https://dashun.corewise.me/'), shop.join(','));
+
   // ── G. 複製連結 ──
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});
-  await page.locator('#dots button').nth(4).click();
+  await page.locator('#dots button').nth(5).click();
   await sceneShown('share');
   await page.locator('[data-action="copy"]').click();
   await page.waitForTimeout(200);
@@ -118,7 +121,7 @@ async (page) => {
   await page.goto(url(), { waitUntil: 'load' });
   await ready();
   ok('M1 減少動態:不播開場、首頁直接可見', await sceneShown('top') && await page.locator('#skip').isHidden());
-  for (const [w, h] of [[1440, 900], [1280, 650], [768, 1024], [414, 896], [375, 667], [360, 640]]) {
+  for (const [w, h] of [[1440, 900], [1280, 650], [768, 1024], [414, 896], [390, 844], [375, 667], [360, 640], [327, 664]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(250);
     const bad = [];
@@ -133,6 +136,8 @@ async (page) => {
         const dots = document.getElementById('dots').getBoundingClientRect().top;
         const q = document.getElementById('qr').getBoundingClientRect();
         const out = [];
+        /* 手機:圖 + 文字不能全擠在上半部,文字下方留白不超過畫面的 1/4 */
+        if (innerWidth <= 760 && dots - bottom > innerHeight * .25) out.push(`下方空白${Math.round(dots - bottom)}px`);
         if (top < head) out.push(`壓導覽${Math.round(head - top)}px`);
         if (bottom > dots + 1) out.push(`壓章節點${Math.round(bottom - dots)}px`);
         if (id === 'share' && boxes.some(r => r.left < q.right && r.right > q.left && r.top < q.bottom && r.bottom > q.top)) out.push('QR 蓋到文字');
@@ -141,7 +146,7 @@ async (page) => {
       }, IDS[k]);
       if (issue) bad.push(IDS[k] + ':' + issue);
     }
-    ok(`B ${w}×${h} 五個場景版面正常`, bad.length === 0, bad.join(' / '));
+    ok(`B ${w}×${h} 各場景版面正常`, bad.length === 0, bad.join(' / '));
   }
   await page.emulateMedia({ reducedMotion: 'no-preference' });
 
@@ -151,7 +156,7 @@ async (page) => {
     const lum = n => { const h = css.getPropertyValue(n).trim(); const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : Math.pow((v + .055) / 1.055, 2.4)); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
     const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + .05) / (y + .05); };
     const pairs = [];
-    for (const bg of ['--bg', '--card', '--scene-products', '--scene-contact']) for (const fg of ['--fg', '--muted', '--brand']) pairs.push([fg, bg]);
+    for (const bg of ['--bg', '--card', '--scene-products', '--scene-shop', '--scene-contact']) for (const fg of ['--fg', '--muted', '--brand']) pairs.push([fg, bg]);
     pairs.push(['--on-brand', '--brand'], ['--on-brand', '--brand-2']);
     return pairs.map(([f, b]) => [f + '/' + b, ratio(f, b)]).filter(([, r]) => !(r >= 4.5)).map(([k, r]) => k + '=' + r.toFixed(2));
   });

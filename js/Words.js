@@ -26,7 +26,7 @@ CW.Words = class Words {
     x.font = `700 ${base}px "Noto Sans TC",sans-serif`;
     const widest = Math.max(...this.lines.map(l => x.measureText(l).width));
     const sz = base * Math.min(1, base * 5 / widest), step = sz / 34;
-    c.width = Math.ceil(sz * 6.4);
+    c.width = Math.ceil(widest * sz / base + sz * .6);
     c.height = Math.ceil(sz * 1.5);
     const list = [], hash = CW.math.hash;
     this.lines.forEach((line, n) => {

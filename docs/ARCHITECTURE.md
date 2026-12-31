@@ -5,7 +5,8 @@
 ## 1. 目錄地圖
 
 ```
-index.html            只放標記;<head> 有一小段決定版面的 inline script
+index.html            中文版,唯一版型;<head> 有一小段決定版面的 inline script
+en/index.html         英文版,scripts/stamp.mjs 產生(不要手改)
 css/
   tokens.css          顏色(唯一來源,畫布也讀這裡)
   base.css            自家字型、reset、focus
@@ -28,7 +29,7 @@ assets/fonts/         字型子集 + charset.txt(scripts/fonts.mjs 產生)
 assets/qr.png         https://corewise.me/ 的 QR
 checks/               ui-smoke.mjs、perf-check.mjs、run-local.mjs
 assets/og.jpg         社群分享預覽圖(scripts/og.mjs 產生)
-scripts/              fonts.mjs、og.mjs、stamp.mjs
+scripts/              fonts.mjs、og.mjs、stamp.mjs、i18n/en.mjs
 ```
 
 ## 2. CSS 分層與載入順序
@@ -58,10 +59,11 @@ app.js
 |---|---|
 | 換顏色 | `css/tokens.css` |
 | 改文案 | `index.html` → `node scripts/fonts.mjs` → `node scripts/stamp.mjs` |
-| 換產品 / 連結 | `index.html` 的 `#products` |
+| 換產品 / 連結 | `index.html` 的 `#products`、`#dashun` |
 | 開場、轉場時間 | `js/config.js` → `INTRO` / `WARP_MS` |
 | 改聯絡信箱 | `index.html` 內所有 `mailto:` 與顯示文字(smoke J1 會驗) |
-| 新增場景 | index.html 加 `.scene`;同步 `config.SCENE_NAMES`、`Layout.NEED` 與圖形中心、`SceneArt`、`Stage` 的底色/彗星色、smoke 的 `IDS` |
+| 新增作品場景 | index.html 加 `.scene`(`.l`/`.r`、`data-art`、`data-bg`、`data-accent`);同步 `config.SCENE_NAMES`、翻譯表、smoke 的 `IDS`;要新圖形才改 `SceneArt` 與 `Layout.NEED` |
+| 改英文版文字 | `scripts/i18n/en.mjs`(HTML)、`js/config.js` 的 `CW.TEXT.en`(JS);`en/index.html` 是自動產生的 |
 
 ## 5. 部署與網域
 - 推 `main` 即由 GitHub Pages 發布(`.nojekyll` 已關閉 Jekyll 處理)。
