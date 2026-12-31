@@ -59,8 +59,21 @@ async (page) => {
   // ── J / N. 信箱與產品連結 ──
   const mails = await page.evaluate(() => [...document.querySelectorAll('a[href^="mailto:"]')].map(a => a.getAttribute('href')));
   ok('J1 信箱皆為 corewise999@corewise.me', mails.length > 0 && mails.every(m => m === 'mailto:corewise999@corewise.me'), mails.join(','));
+  const raw = await (await page.request.get(url())).text();
+  ok('J2 送到瀏覽器的 HTML 信箱沒被 Cloudflare 遮蔽', !raw.includes('email-protection'));
   const rune = await page.evaluate(() => [...document.querySelectorAll('a[href*="rune"]')].map(a => a.href));
   ok('N1 盧恩占卜連到 https://rune-ai.corewise.me/', rune.length >= 1 && rune.every(h => h === 'https://rune-ai.corewise.me/'), rune.join(','));
+
+  // ── O. 分享預覽圖 ──
+  const og = await page.evaluate(async () => {
+    const src = document.querySelector('meta[property="og:image"]')?.content;
+    if (!src) return 'no og:image';
+    const u = new URL(src), img = new Image();
+    img.src = u.pathname.slice(1) + u.search; // 用本站相對路徑載,本機也測得到
+    await img.decode().catch(() => {});
+    return `${img.naturalWidth}x${img.naturalHeight}`;
+  });
+  ok('O1 og:image 存在且為 1200×630', og === '1200x630', og);
 
   // ── G. 複製連結 ──
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write']).catch(() => {});

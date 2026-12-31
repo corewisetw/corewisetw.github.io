@@ -33,6 +33,10 @@ const index = join(root, 'index.html');
 rewrite(index, /(href|src)="(assets\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
   (m, attr, path) => `${attr}="${path}?v=${hash(join(root, path))}"`);
 
+// 2b) 分享預覽圖(og:image 要用完整網址)
+rewrite(index, /content="(https:\/\/corewise\.me\/)(assets\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
+  (m, origin, path) => `content="${origin}${path}?v=${hash(join(root, path))}"`);
+
 // 3) index.html 的 css/ js/
 rewrite(index, /(href|src)="((?:css|js)\/[^"?]+)(?:\?v=[0-9a-f]+)?"/g,
   (m, attr, path) => `${attr}="${path}?v=${hash(join(root, path))}"`);

@@ -27,7 +27,8 @@ js/
 assets/fonts/         字型子集 + charset.txt(scripts/fonts.mjs 產生)
 assets/qr.png         https://corewise.me/ 的 QR
 checks/               ui-smoke.mjs、perf-check.mjs、run-local.mjs
-scripts/              fonts.mjs、stamp.mjs
+assets/og.jpg         社群分享預覽圖(scripts/og.mjs 產生)
+scripts/              fonts.mjs、og.mjs、stamp.mjs
 ```
 
 ## 2. CSS 分層與載入順序
@@ -66,7 +67,7 @@ app.js
 - 推 `main` 即由 GitHub Pages 發布(`.nojekyll` 已關閉 Jekyll 處理)。
 - 目前網址:https://corewise.me/(自訂網域已啟用;`CNAME` 檔由 GitHub 管理,請勿刪除)
 - DNS 在 Cloudflare:根網域 4 筆 A(`185.199.108–111.153`)目前是**橘雲(Proxied)**,`www` CNAME → `corewisetw.github.io` 維持灰雲。橘雲是為了讓 Cloudflare 重新導向規則能對 `corewise.me` 生效(見下);SSL/TLS 模式必須是**完整**(Flexible 會造成重新導向迴圈)。已知取捨:GitHub Pages 憑證自動續約要經過 Cloudflare,理論上可能失敗;完整模式不嚴格驗證來源憑證,所以即使過期站也不會壞,但要留意。
-- Cloudflare 的**「電子郵件地址遮蔽」已關閉**(`corewise.me` zone → 網路安全 → 設定)。開著會把頁面 `mailto:` 改寫成 `/cdn-cgi/l/email-protection#…` 並注入 JS,沒開 JS 的人看到 `[email protected]`,smoke J1 也會失敗。橘雲狀態下請維持關閉。
+- Cloudflare 的「電子郵件地址遮蔽」會把 `mailto:` 改寫成 `/cdn-cgi/l/email-protection#…`,沒開 JS 的人看到 `[email protected]`。index.html 裡的信箱一律包在 `<!--email_off-->…<!--/email_off-->`,不管後台開關都不會被改寫(smoke J2 測線上站時會驗)。
 - **盧恩占卜已搬到獨立子網域**:`https://rune-ai.corewise.me/`(repo `corewisetw/rune-ai`,Cloudflare Pages 部署)。舊的子路徑版 `corewise.me/rune/`(repo `corewisetw/rune`)已下線,由 Cloudflare 重新導向規則 `rune v1 to rune-ai (301)` 處理:`https://corewise.me/rune/*` → `https://rune-ai.corewise.me/${1}`(保留路徑與參數)。站內直接連新網址,不再連舊網址。新增產品建議也用獨立子網域(DNS 加一筆橘雲 CNAME → Pages),產品場景的 `href` 指過去。
 - 換網域時改:`js/config.js` 的 `SITE_URL`、index.html 分享場景顯示的網址、重做 `assets/qr.png`。
 
