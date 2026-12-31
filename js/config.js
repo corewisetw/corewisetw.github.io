@@ -11,7 +11,7 @@ CW.config = Object.freeze({
   /** 章節點的名稱,順序對應 index.html 的 .scene */
   SCENE_NAMES: ['首頁', '產品', '理念', '合作', '分享與聯絡'],
   /** 開場(毫秒):聚成一點 → 停 → 展開。文字在展開途中就淡入,不等動畫跑完 */
-  INTRO: { gather: 1300, hold: 300, open: 1100 },
+  INTRO: { gather: 1000, hold: 300, open: 1100 },
   /** 點導覽跳場景的轉場時間 */
   WARP_MS: 2400,
   /** 效能:畫面靜止(沒在捲、沒在轉場)時的重畫上限 */

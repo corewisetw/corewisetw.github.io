@@ -57,6 +57,7 @@ node pool-run.mjs checks/ui-smoke.mjs       # 有常駐 BrowserPool(:9302)時,�
 | J / N | 信箱一致、盧恩占卜連到 https://rune-ai.corewise.me/ | 聯絡與產品連結 |
 | K | 文字對比 ≥ 4.5（含各場景底色） | 可讀性 |
 | L | `#products` `#about` `#contact` 直達 | 舊連結不能壞 |
+| O | `og:image` 存在且 1200×630 | 分享到社群要有預覽圖 |
 | P | 字型子集沒有缺字 | 漏跑 `fonts.mjs` |
 | Q | 無 JS / JS 載入失敗時內容照樣看得到 | 漸進增強 |
 
@@ -82,6 +83,7 @@ node checks/run-local.mjs perf-check         # 或 node pool-run.mjs checks/perf
 ## 🧩 常見坑（踩過的，別再踩）
 
 - **改了 `css/`、`js/` 或 `assets/` 一定要跑 `node scripts/stamp.mjs`**：Pages 對每個檔案各自快取 10 分鐘，不加版本號會出現「新 HTML + 舊 JS」的錯位。
+- **改了首頁標題或畫面風格要跑 `node scripts/og.mjs`** 重做分享預覽圖（再跑 `stamp.mjs`）。
 - **改了任何中文或符號文案要跑 `node scripts/fonts.mjs`**：字型只含用到的字，漏跑會混到系統字型（自檢 P）。
 - **自檢看到「舊版」≠ 沒部署**：Pages CDN 快取最長 10 分鐘。檢查腳本已用 `?cb=時間戳` 繞過；手動驗證時也請加 query 或強制重新整理。
 - **場景是固定定位**：文字變多時 `js/Layout.js` 會縮小字級（下限 0.6），再多就會壓到章節點，改完文案看自檢 B。
