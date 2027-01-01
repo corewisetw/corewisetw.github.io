@@ -267,8 +267,48 @@ async (page) => {
   await noJs.close();
   await page.route('**/js/app.js*', r => r.abort());
   await page.goto(url(), { waitUntil: 'load' });
-  ok('Q2 JS 載入失敗:退回直排版面', await page.locator('#about').isVisible() && await page.evaluate(() => !document.documentElement.classList.contains('js')));
+  await page.waitForFunction(() => !document.documentElement.classList.contains('js'), null, { timeout: 8000 }).catch(() => {});
+  ok('Q2 JS 一直載入失敗:退回直排版面,沒有卡在載入動畫', await page.locator('#about').isVisible() && !(await page.locator('#loader').isVisible()) && await page.evaluate(() => !document.documentElement.classList.contains('js')));
   await page.unroute('**/js/app.js*');
+
+  // ── U. 載入過程:動畫、自動重試、畫面大小是 0 ──
+  const fresh = async (setup) => {
+    const ctx = await page.context().browser().newContext({ viewport: { width: 360, height: 730 } });
+    const p = await ctx.newPage();
+    await setup(p);
+    return [ctx, p];
+  };
+  const started = p => p.waitForFunction(() => window.CW && CW.ready, null, { timeout: 8000 }).then(() => true, () => false);
+
+  let release;
+  const held = new Promise(r => { release = r; });
+  let [ctx, p] = await fresh(p => p.route('**/js/app.js*', async r => { await held; await r.continue(); }));
+  await p.goto(url(), { waitUntil: 'commit' });
+  await p.waitForTimeout(900);
+  ok('U1 載入中顯示載入動畫', await p.locator('#loader').isVisible());
+  release();
+  ok('U2 啟動後載入動畫撤掉', await started(p) && !(await p.locator('#loader').isVisible()));
+  await ctx.close();
+
+  let tries = 0;
+  [ctx, p] = await fresh(p => p.route('**/js/Words.js*', r => (++tries === 1 ? r.abort() : r.continue())));
+  await p.goto(url(), { waitUntil: 'commit' });
+  await p.waitForTimeout(1500);
+  ok('U3 少下載一支程式:自動重試後正常', await started(p) && tries === 2, `下載 ${tries} 次`);
+  await ctx.close();
+
+  [ctx, p] = await fresh(p => p.addInitScript(() => {
+    let zero = true;
+    const real = Object.getOwnPropertyDescriptor(Element.prototype, 'clientWidth').get, h = window.innerHeight || 730;
+    Object.defineProperty(Element.prototype, 'clientWidth', { configurable: true, get() { return zero ? 0 : real.call(this); } });
+    Object.defineProperty(window, 'innerHeight', { configurable: true, get: () => (zero ? 0 : h) });
+    setTimeout(() => { zero = false; }, 800);
+  }));
+  const crashed = [];
+  p.on('pageerror', e => crashed.push(e.message));
+  await p.goto(url(), { waitUntil: 'load' });
+  ok('U4 開啟瞬間畫面大小是 0:稍後正常啟動', await started(p) && crashed.length === 0, crashed[0]);
+  await ctx.close();
 
   ok('A2 無 JS 錯誤', jsErrors.length === 0, jsErrors[0]);
   ok('A3 無 4xx / 5xx 資源', badRequests.filter(u => !u.includes('favicon')).length === 0, badRequests.join(', '));

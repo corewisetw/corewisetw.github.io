@@ -22,20 +22,39 @@
 <link rel="alternate" hreflang="x-default" href="https://corewise.me/" />
 <meta name="theme-color" content="#1c1b18" />
 <script>
-  /* 首次繪製前決定版面:.js = 固定場景版;.loading = 播開場。JS 沒跑起來就拿掉,退回一般直排頁面。 */
+  /* 首次繪製前決定版面:.js = 固定場景版;.loading = 播開場;CW.ready 之前顯示 #loader。
+     沒啟動成功(少下載一支、新舊版混到)就重新整理一次;還是不行才退回一般直排頁面。 */
   (function (d) {
+    var key = 'cw-retry';
+    function started() { return window.CW && (CW.ready || CW.waiting); }
+    function plain() { d.classList.remove('js', 'loading'); }
     d.classList.add('js');
     if (!location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('loading');
-    addEventListener('load', function () { if (!(window.CW && CW.ready)) d.classList.remove('js', 'loading'); });
+    addEventListener('load', function () {
+      if (started()) return;
+      try {
+        if (!sessionStorage.getItem(key)) { sessionStorage.setItem(key, '1'); location.reload(); return; }
+      } catch (e) {}
+      plain();
+    });
+    setTimeout(function () { if (!started()) plain(); }, 15000);   /* 網路卡住,load 一直不來 */
   })(document.documentElement);
 </script>
-<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-tc-subset.woff2?v=dcfb559c" crossorigin />
+<link rel="preload" as="font" type="font/woff2" href="../assets/fonts/noto-sans-tc-subset.woff2?v=31c2c6e6" crossorigin />
 <link rel="stylesheet" href="../css/tokens.css?v=9b473fb0" />
-<link rel="stylesheet" href="../css/base.css?v=8e7a4f3f" />
-<link rel="stylesheet" href="../css/layout.css?v=0987a02f" />
-<link rel="stylesheet" href="../css/components.css?v=7020685e" />
+<link rel="stylesheet" href="../css/base.css?v=6116ae16" />
+<link rel="stylesheet" href="../css/layout.css?v=fbc6abf4" />
+<link rel="stylesheet" href="../css/components.css?v=039b2e6b" />
 </head>
 <body>
+
+<div id="loader" role="status" aria-label="Loading">
+  <svg width="88" height="96" viewBox="0 0 88 96" aria-hidden="true">
+    <path class="face" d="M44 8L9 68h70z"/>
+    <path class="edge" d="M44 8L9 68h70z"/>
+    <circle cx="44" cy="8" r="6"/><circle cx="79" cy="68" r="6"/><circle cx="9" cy="68" r="6"/>
+  </svg>
+</div>
 
 <canvas id="cv" aria-hidden="true"></canvas>
 
@@ -130,8 +149,8 @@
 <script defer src="../js/Stage.js?v=cea3bb67"></script>
 <script defer src="../js/Layout.js?v=21a57fb6"></script>
 <script defer src="../js/SceneUI.js?v=08d678e6"></script>
-<script defer src="../js/Director.js?v=7c2fb60d"></script>
+<script defer src="../js/Director.js?v=4188d17d"></script>
 <script defer src="../js/CopyLink.js?v=01d64f52"></script>
-<script defer src="../js/app.js?v=21097f24"></script>
+<script defer src="../js/app.js?v=5d75f604"></script>
 </body>
 </html>
