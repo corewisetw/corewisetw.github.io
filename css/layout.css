@@ -7,7 +7,24 @@
    場景字級乘上 --f:js/Layout.js 在放不下時把它縮小。
    斷點:直向堆疊 = 760px 以下或 1100px 以下的直式螢幕;760px 以下導覽只留重點。
    ============================================================ */
-canvas,#skip,#dots,#space{display:none}
+canvas,#skip,#dots,#space,#loader{display:none}
+
+/* ---- 載入動畫(點線面):CW.ready 之前蓋住畫面 ---- */
+.js:not(.ready) #loader{display:grid;place-items:center;position:fixed;inset:0;z-index:6;background:var(--bg)}
+#loader svg{overflow:visible;opacity:0;animation:appear .3s .15s forwards}   /* 很快載完就不會閃一下 */
+#loader .face{fill:var(--brand);animation:face 1.6s ease-in-out infinite}
+#loader .edge{fill:none;stroke:var(--fg);stroke-width:2;stroke-dasharray:70 140;animation:edge 1.6s linear infinite}
+#loader circle{fill:var(--brand);transform-box:fill-box;transform-origin:center;animation:point 1.6s ease-in-out infinite}
+#loader circle:nth-of-type(2){fill:var(--gold);animation-delay:-1.07s}
+#loader circle:nth-of-type(3){fill:var(--brand-2);animation-delay:-.53s}
+@keyframes appear{to{opacity:1}}
+@keyframes edge{to{stroke-dashoffset:-210}}
+@keyframes face{0%,100%{opacity:.06}50%{opacity:.22}}
+@keyframes point{0%,100%{transform:scale(.7)}30%{transform:scale(1.25)}}
+@media (prefers-reduced-motion:reduce){
+  #loader svg{opacity:1;animation:none}
+  #loader *{animation:none}
+}
 
 /* ---- 導覽列 ---- */
 header.top{position:sticky;z-index:4;top:0;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;background:var(--header-bg);font-weight:900}

@@ -58,6 +58,8 @@ CW.Director = class Director {
   }
 
   relayout() {
+    /* 分頁被收起時大小可能是 0,這時重排會讓畫布出錯、動畫停掉 */
+    if (!this.main.ownerDocument.documentElement.clientWidth || !window.innerHeight) return;
     const { MAX_DPR, MAX_PIXELS } = this.cfg;
     this.layout.compute();
     const cv = this.painter.canvas;

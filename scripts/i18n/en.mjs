@@ -56,5 +56,6 @@ export default [
   ['芯睿 CoreWise · Made with care ・ 台灣', 'CoreWise · Made with care · Taiwan'],
   ['assets/qr.png', 'assets/qr-en.png'],
   ['alt="corewise.me 的 QR Code"', 'alt="QR code for corewise.me/en"'],
+  ['aria-label="載入中"', 'aria-label="Loading"'],
   ['aria-label="章節"', 'aria-label="Sections"'],
 ];
