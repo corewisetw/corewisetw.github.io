@@ -38,7 +38,7 @@ scripts/              fonts.mjs、og.mjs、stamp.mjs、i18n/en.mjs
 `tokens → base → layout → components`(不要調換)。**不要寫死色碼**,一律 `var(--token)`。
 
 兩套版面:沒有 `.js` 是一般直排頁;`html.js` 是固定畫布 + 固定場景。
-`<head>` 的 script 加上 `.js`(要播開場再加 `.loading`);如果 `window.load` 時 `CW.ready` 還沒設好,就拿掉 class 退回直排頁。
+`<head>` 的 script 加上 `.js`(要播開場再加 `.loading`);`CW.ready` 之前顯示 `#loader`;`window.load` 時還沒啟動成功就重新整理一次,仍失敗(或 15 秒都沒啟動)才拿掉 class 退回直排頁。
 
 ## 3. JS 的 OOP 設計
 
@@ -52,7 +52,7 @@ app.js
   CopyLink
 ```
 
-互動元素用 `data-go="場景序號"` 或 `data-action="…"`,由 class 綁定;導覽用 `<a href="#id">`,沒 JS 也能跳。
+互動元素用 `data-go="場景 id"` 或 `data-action="…"`,由 class 綁定;導覽用 `<a href="#id">`,沒 JS 也能跳。
 
 ## 4. 常見修改對照
 
@@ -63,7 +63,7 @@ app.js
 | 換產品 / 連結 | `index.html` 的 `#products`、`#dashun` |
 | 開場、轉場時間 | `js/config.js` → `INTRO` / `WARP_MS` |
 | 改聯絡信箱 | `index.html` 內所有 `mailto:` 與顯示文字(smoke J1 會驗) |
-| 新增作品場景 | index.html 加 `.scene`(`.l`/`.r`、`data-art`、`data-bg`、`data-accent`);同步 `config.SCENE_NAMES`、翻譯表、smoke 的 `IDS`;要新圖形才改 `SceneArt` 與 `Layout.NEED` |
+| 新增作品場景 | index.html 加 `.scene`(`.l`/`.r`、`data-art`、`data-bg`、`data-accent`);同步 `config.SCENE_NAMES`、翻譯表、smoke 的 `IDS`;要新圖形才改 `SceneArt`(含 `BOX` 邊界) |
 | 改英文版文字 | `scripts/i18n/en.mjs`(HTML)、`js/config.js` 的 `CW.TEXT.en`(JS);`en/index.html` 是自動產生的 |
 
 ## 5. 部署與網域
