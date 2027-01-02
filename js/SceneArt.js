@@ -27,8 +27,11 @@ CW.SceneArt = class SceneArt {
     return { half: half * view.R, up: up * view.R, down: down * view.R };
   }
 
-  draw(name, e, t, view) {
+  /** flow 為 true 時用匯流成像(轉場進來的那一幕),否則從中心旋轉展開 */
+  draw(name, e, t, view, flow = false) {
     if (e <= 0) return;
+    this.flow = this.words.flow = flow;
+    this.t = t;
     if (name === 'words') this.words.draw(e, t, view);
     else this._parts[name].call(this, e, t, view.R);
   }
@@ -119,7 +122,7 @@ CW.SceneArt = class SceneArt {
     this._dots(l, e, t, R);
     const g = this.p.g;
     P.forEach((pt, s) => {
-      const q = this._from(pt[0], pt[1], e, s * .2);
+      const q = this._from(pt[0], pt[1], e, s * .2, s);
       g.save();
       g.translate(q[0] * R, q[1] * R);
       g.scale(q[2], q[2]);
@@ -144,8 +147,12 @@ CW.SceneArt = class SceneArt {
     this._dots(l, e, t, R);
   }
 
-  /** 一個元素離開 / 回到中心點:邊轉邊走。回傳 [x, y, 展開比例] */
-  _from(x, y, e, z) {
+  /** 一個元素離開 / 回到定位:匯流,或從中心邊轉邊走。回傳 [x, y, 大小比例] */
+  _from(x, y, e, z, i) {
+    if (this.flow) {
+      const [X, Y, q] = CW.math.stream(x, y, e, this.t, CW.math.hash(i + 1));
+      return [X, Y, .35 + .65 * q];
+    }
     const q = CW.math.smooth(CW.math.clamp(e * 1.6 - z * .6)), a = (1 - q) * 2.6, c = Math.cos(a), s = Math.sin(a);
     return [(x * c - y * s) * q, (x * s + y * c) * q, q];
   }
@@ -154,7 +161,7 @@ CW.SceneArt = class SceneArt {
   _dots(list, e, t, R) {
     const p = this.p, shown = [];
     list.forEach((d, i) => {
-      const q = this._from(d[0], d[1], e, d[4]);
+      const q = this._from(d[0], d[1], e, d[4], i);
       const v = d[2] * R * (.3 + .7 * q[2]);
       if (q[2] > 0 && v > 0) shown.push([q[0] * R, q[1] * R, v, d[3], i + 1]);
     });
@@ -168,13 +175,16 @@ CW.SceneArt = class SceneArt {
   }
 
   _grow(e, draw) {
-    const q = CW.math.smooth(CW.math.clamp(e * 1.4 - .3));
+    /* 匯流成像時外框原地淡入(點到位後才顯出底板),其他時候邊轉邊放大 */
+    const q = CW.math.smooth(CW.math.clamp(this.flow ? (e - .6) / .4 : e * 1.4 - .3));
     if (q <= 0) return;
     const g = this.p.g;
     g.save();
-    g.globalAlpha = 1; // 前一顆星 / 光暈留下的透明度會讓外框忽淡忽亮
-    g.rotate((1 - q) * -1.4);
-    g.scale(q, q);
+    g.globalAlpha = this.flow ? q : 1; // 前一顆星 / 光暈留下的透明度會讓外框忽淡忽亮
+    if (!this.flow) {
+      g.rotate((1 - q) * -1.4);
+      g.scale(q, q);
+    }
     draw();
     g.restore();
   }

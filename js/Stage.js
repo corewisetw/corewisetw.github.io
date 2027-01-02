@@ -1,6 +1,6 @@
 /* ============================================================
    Stage — 把一幀畫出來:靜止場景、兩場景間的轉場、開場
-   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 展開下一幕。
+   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕匯流成像。
    用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer }).render(i, m, t, to)
    ============================================================ */
 window.CW = window.CW || {};
@@ -42,10 +42,11 @@ CW.Stage = class Stage {
 
     p.fill(bg);
     if (fold > 0) { this._content(i, fold, t); p.fill(bg, smooth(seg(m, .2, .36))); }
-    if (un > 0) { this._content(j, un, t); p.fill(bg, 1 - show); }
+    if (un > 0) { this._content(j, un, t, true); p.fill(bg, 1 - show); }
     this.pointer.under(view);
     this.sky.stars(view, i * step + cam, this.c.fg, t);
     this.sky.rush(view, i * step + cam, this.c.fg, Math.sin(lerp(0, Math.PI, move)));
+    this.sky.river(view, view.A[j], un, this.scenes[j].accent, t);
     this.comet.draw(view, x, sy, app, this.scenes[j].accent, t, app * (1 - gone), app * (1 - gone));
     this.pointer.over();
   }
@@ -87,10 +88,11 @@ CW.Stage = class Stage {
     return v && z > 0 ? { from: (v.from - y) / z, to: (v.to - y) / z, min: v.min } : null;
   }
 
-  _content(k, e, t) {
+  /** flow:匯流成像,圖形直接在定位上組起來;否則在彗星那一點與定位之間收放 */
+  _content(k, e, t, flow = false) {
     const { smooth, clamp, lerp } = CW.math;
     const view = this.layout.view, g = this.p.g;
-    const q = smooth(clamp(e)), [sx, sy] = this._singularity();
+    const q = flow ? 1 : smooth(clamp(e)), [sx, sy] = this._singularity();
     const x = lerp(sx, view.A[k][0], q), y = lerp(sy, view.A[k][1], q);
     const z = lerp(1, view.AS[k], q);
     g.save();
@@ -98,7 +100,7 @@ CW.Stage = class Stage {
     g.scale(z, z);
     this.p.lamp = this.pointer.lamp(view, x, y, z, view.A[k]);
     this.p.veil = this._veil(k, y, z);
-    this.art.draw(this.scenes[k].art, e, t, view);
+    this.art.draw(this.scenes[k].art, e, t, view, flow);
     this.p.lamp = this.p.veil = null;
     g.restore();
   }

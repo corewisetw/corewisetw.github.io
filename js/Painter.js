@@ -18,6 +18,14 @@ CW.math = (() => {
     /** m 落在 a→b 之間的進度(0~1) */
     seg: (m, a, b) => clamp((m - a) / (b - a)),
     hash: n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); },
+    /** 匯流成像:圖形裡的一顆點,從上方的河道流下來就定位(由上到下依序)。
+        x, y、回傳值都以圖形半徑為單位;e 是成像進度,h 是這顆點的亂數。回傳 [x, y, 到位比例] */
+    stream(x, y, e, t, h) {
+      const order = clamp((y + 1.3) / 2.6), u = clamp((e * 1.75 - order * .65 - h * .1) / .9), q = u * u * (3 - 2 * u);
+      const fy = y - (1 - e) * (1.6 + h * 2.2);
+      const fx = Math.sin(fy * 1.7 - t * .8) * .42 + ((h * 7.31) % 1 - .5) * (.25 + .5 * (1 - e));
+      return [fx + (x - fx) * q + Math.sin(q * Math.PI) * Math.sin(y * 4 + t * 3) * .12, fy + (y - fy) * q, q];
+    },
     /** 固定種子亂數:每次載入星星位置都一樣 */
     rng: seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647,
     /** 兩個 #rrggbb 混色 */
