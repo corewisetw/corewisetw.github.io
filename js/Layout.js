@@ -15,7 +15,7 @@ window.CW = window.CW || {};
 CW.Layout = class Layout {
   /** 導覽列高度、章節點上緣到視窗底 */
   static TOP = 56;
-  static BOT = 50;
+  static BOT = 42;
   /** 直向堆疊版面的條件;css/layout.css、components.css 與 smoke 用同一句 */
   static STACKED = '(max-width:760px),(orientation:portrait) and (max-width:1100px)';
   static GAP = [32, 88];
