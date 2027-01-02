@@ -158,12 +158,12 @@ CW.SceneArt = class SceneArt {
       const v = d[2] * R * (.3 + .7 * q[2]);
       if (q[2] > 0 && v > 0) shown.push([q[0] * R, q[1] * R, v, d[3], i + 1]);
     });
-    p.glow(() => { for (const [x, y, v, c, i] of shown) if (i % 3 === 0) p.halo(x, y, v * 3.6, c, .17); });
+    p.glow(() => { for (const [x, y, v, c, i] of shown) if (i % 3 === 0) p.halo(x, y, v * 3.6, c, .17 * p.fade(y)); });
     for (const [x, y, v, c] of shown) p.litDot(x, y, v, c);
     for (const [x, y, v, c, i] of shown) {
       if (i % 11 !== 0) continue;
       const f = Math.pow(Math.max(0, Math.sin(t * 1.7 + i * 2.3)), 18);
-      if (f > .05) p.glint(x, y, (v * 2.4 + 3) * f, c, f * .9);
+      if (f > .05) p.glint(x, y, (v * 2.4 + 3) * f, c, f * .9 * p.fade(y));
     }
   }
 

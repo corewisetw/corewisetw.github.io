@@ -39,7 +39,8 @@ CW.Pointer = class Pointer {
       this._movedAt = performance.now();
     };
     const off = () => { this.live = false; };
-    const mouse = e => { if (e.pointerType !== 'touch') at(e.clientX, e.clientY); };
+    /* 手機模擬器等會在 (0,0) 送假的滑鼠事件,略過 */
+    const mouse = e => { if (e.pointerType !== 'touch' && (e.clientX || e.clientY)) at(e.clientX, e.clientY); };
     const touch = e => at(e.touches[0].clientX, e.touches[0].clientY);
     addEventListener('pointermove', mouse, { passive: true });
     addEventListener('pointerdown', mouse, { passive: true });

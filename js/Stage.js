@@ -68,7 +68,9 @@ CW.Stage = class Stage {
     g.save();
     g.translate(A[0][0], A[0][1]);
     g.scale(AS[0], AS[0]);
+    p.veil = this._veil(0, A[0][1], AS[0]);
     this.art.draw(this.scenes[0].art, op, t, view);
+    p.veil = null;
     g.restore();
     const merged = smooth(seg(gp, .3, 1)), beat = 1 + .3 * Math.sin(Math.PI * seg(ms, gather, gather + hold));
     this.comet.draw(view, x, y, merged * beat * (1 - .3 * mv), this.c.brand, t, 0, 1 - smooth(seg(ms, gather + hold, gather + hold + open * .75)));
@@ -77,6 +79,12 @@ CW.Stage = class Stage {
   _singularity() {
     const { W, H } = this.layout.view;
     return [W / 2, H * .7];
+  }
+
+  /** 淡出範圍從畫面座標換成圖形自己的座標(原點高度 y、縮放 z) */
+  _veil(k, y, z) {
+    const v = this.layout.view.veil[k];
+    return v && z > 0 ? { from: (v.from - y) / z, to: (v.to - y) / z, min: v.min } : null;
   }
 
   _content(k, e, t) {
@@ -89,8 +97,9 @@ CW.Stage = class Stage {
     g.translate(x, y);
     g.scale(z, z);
     this.p.lamp = this.pointer.lamp(view, x, y, z, view.A[k]);
+    this.p.veil = this._veil(k, y, z);
     this.art.draw(this.scenes[k].art, e, t, view);
-    this.p.lamp = null;
+    this.p.lamp = this.p.veil = null;
     g.restore();
   }
 };
