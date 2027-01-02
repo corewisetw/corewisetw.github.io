@@ -5,6 +5,7 @@
      - 連續掉幀就降低畫布解析度(只降不升)。
      - 分頁在背景時 requestAnimationFrame 自然暫停。
      - calm(減少動態):不跑迴圈,只在捲動 / 縮放時重畫。
+   停在兩幕中間時自動滑到定位,不讓轉場卡在一半。
    用法:new CW.Director({ config, painter, layout, stage, ui, main, scenes, calm }).start()
    ============================================================ */
 window.CW = window.CW || {};
@@ -22,6 +23,9 @@ CW.Director = class Director {
     this.root = document.documentElement;
     this.shown = 0;
     this.warp = null;
+    this.home = 0;        // 上一次停穩在哪一幕(判斷要往哪邊滑到定位)
+    this._touching = false;
+    this._snapTimer = 0;
     this.intro = this.root.classList.contains('loading');
     this._t0 = null;
     this._last = 0;
@@ -38,6 +42,8 @@ CW.Director = class Director {
     this.relayout();
     if (hashScene >= 0) this._park(hashScene);
     this.shown = this.calm ? Math.round(this._target()) : this._target();
+    this.home = Math.round(this.shown);
+    if (!this.calm) this._watchRest();
 
     let queued = false;
     addEventListener('resize', () => {
@@ -70,12 +76,37 @@ CW.Director = class Director {
   /** 跳到第 k 個場景 */
   jump(k) {
     if (this.calm) { this._park(k); return; }
-    const here = this.warp ? this.warp.to : Math.round(this.shown);
-    if (this.warp && this.warp.to === k) return;
-    if (!this.warp && here === k) { scrollTo({ top: k * this.layout.sceneHeight, behavior: 'smooth' }); return; }
+    const w = this.warp;
+    this.home = k;
+    if (w) { // 轉場中又點別幕:前半段直接改目的地,後半段等這段轉完再接,畫面不跳
+      if (k === w.to) w.next = null;
+      else if (w.m < .5 && k !== w.from) { w.to = k; w.next = null; }
+      else w.next = k;
+      this._park(k);
+      return;
+    }
+    const here = Math.round(this.shown);
+    if (here === k) { scrollTo({ top: k * this.layout.sceneHeight, behavior: 'smooth' }); return; }
     this.shown = here;
-    this.warp = here === k ? null : { from: here, to: k, t0: null };
+    this.warp = { from: here, to: k, t0: null, m: 0, next: null };
     this._park(k);
+  }
+
+  _watchRest() {
+    const later = () => { clearTimeout(this._snapTimer); this._snapTimer = setTimeout(() => this._snap(), 160); };
+    addEventListener('scroll', later, { passive: true });
+    addEventListener('touchstart', () => { this._touching = true; }, { passive: true });
+    ['touchend', 'touchcancel'].forEach(n => addEventListener(n, e => { this._touching = e.touches.length > 0; later(); }, { passive: true }));
+  }
+
+  /** 捲動停在兩幕中間:往剛剛捲的方向滑到定位(手指還按著時不動) */
+  _snap() {
+    if (this._touching || this.intro || this.warp) return;
+    const at = this._target(), gone = at - this.home;
+    let k = Math.round(at);
+    if (Math.abs(gone) > .03 && Math.abs(gone) < 1) k = gone > 0 ? Math.ceil(at) : Math.floor(at);
+    this.home = k;
+    if (Math.abs(at - k) > .002) scrollTo({ top: k * this.layout.sceneHeight, behavior: 'smooth' });
   }
 
   skipIntro() {
@@ -127,15 +158,16 @@ CW.Director = class Director {
   _playWarp(now, t) {
     const w = this.warp;
     if (w.t0 === null) w.t0 = now;
-    const m = CW.math.clamp((now - w.t0) / this.cfg.WARP_MS);
+    const m = w.m = CW.math.clamp((now - w.t0) / this.cfg.WARP_MS);
     if (m < 1) {
       this.stage.render(w.from, m, t, w.to);
       this.ui.update(w.from, m, w.to);
     } else {
       this.shown = w.to;
       this.warp = null;
-      this._park(this.shown);
+      if (w.next === null) this._park(this.shown);
       this.paint(t);
+      if (w.next !== null) this.jump(w.next);
     }
   }
 

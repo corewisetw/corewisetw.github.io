@@ -12,8 +12,8 @@ CW.Sky = class Sky {
     this.big = make(90);
     this.dust = make(190);
     const own = CW.math.rng(31);
-    this.flow = Array.from({ length: 520 }, () => [own(), own(), own()]);
-    this.motes = Array.from({ length: 300 }, () => [own(), own(), own()]);
+    this.flow = Array.from({ length: 380 }, () => [own(), own(), own()]);
+    this.motes = Array.from({ length: 150 }, () => [own(), own(), own()]);
   }
 
   _y(s, cam, H) {
@@ -41,12 +41,12 @@ CW.Sky = class Sky {
     if (k <= 0) return;
     const p = this.p, top = -20, span = ey - top;
     const narrow = y => 1 - pinch * Math.exp(-(((y - ey) / (R * 1.4)) ** 2));
-    const path = y => ex + Math.sin((y - ey) / R * 1.6 - t * .9) * R * .62 * narrow(y);
+    const path = y => ex + Math.sin((y - ey) / R * 1.3 - t * .4) * R * .38 * narrow(y);
     p.glow(() => {
       for (let n = 0; n < 11; n++) { const y = top + span * (n + .5) / 11; p.halo(path(y), y, R * .6, color, .17 * k); }
     });
     for (const s of this.flow) {
-      const f = (s[1] + flow + t * (.05 + .1 * s[2])) % 1, y = top + span * f, side = s[0] * 2 - 1;
+      const f = (s[1] + flow + t * (.04 + .07 * s[2])) % 1, y = top + span * f, side = s[0] * 2 - 1;
       const x = path(y) + side * Math.abs(side) * R * .55 * (.2 + .8 * narrow(y));
       const r = .8 + 2.6 * s[2] * s[2] * s[2], a = k * (.55 + .45 * s[2]) * Math.min(1, (1 - f) * 5);
       p.dot(x, y, r, s[2] > .55 ? color : '#efe9db', a);
@@ -54,20 +54,21 @@ CW.Sky = class Sky {
     }
   }
 
-  /** 匯集:圖形周圍的碎點一起往中心收,靠近就淡掉,讓「聚攏」看得清楚 */
+  /** 螢火:圖形周圍一閃一閃的小光點,慢慢聚攏後淡掉 */
   gather({ R }, [ax, ay], e, color, t) {
     const { clamp, smooth, TAU } = CW.math;
     const k = smooth(clamp(e / .1)) * (1 - smooth(clamp((e - .75) / .25)));
     if (k <= 0) return;
     const p = this.p;
-    p.glow(() => p.halo(ax, ay, R * (2 - 1.1 * e), color, .22 * k));
-    for (const s of this.motes) {
-      const q = smooth(clamp((e - s[1] * .45) / .55));
-      const far = 1.3 + s[2] * 1.5, near = .15 + ((s[2] * 13.7) % 1) * .85, r = (far + (near - far) * q) * R;
-      const a = s[0] * TAU + (1 - q) * 1.7 + t * .25;
-      p.dot(ax + Math.cos(a) * r, ay + Math.sin(a) * r * .8, .6 + 1.7 * s[2] * s[2], s[2] > .5 ? color : '#efe9db',
-        k * (.35 + .6 * s[2]) * (1 - q * q));
-    }
+    this.motes.forEach((s, i) => {
+      const q = smooth(clamp((e - s[1] * .4) / .6)), a = s[0] * TAU, r = (1.2 + s[2] * 1.5) * (1 - q * .8) * R;
+      const blink = .35 + .65 * Math.pow(.5 + .5 * Math.sin(t * (3 + s[2] * 4) + i), 2), al = k * blink * (1 - q * q);
+      if (al <= .01) return;
+      const x = ax + Math.cos(a) * r + Math.sin(t * 2 + i) * R * .14, y = ay + Math.sin(a) * r * .8 + Math.cos(t * 1.6 + i * 2) * R * .14;
+      const size = .9 + 2 * s[2] * s[2];
+      p.halo(x, y, size * 5, color, al * .35);
+      p.dot(x, y, size, s[2] > .4 ? color : '#efe9db', al);
+    });
   }
 
   rush({ W, H }, cam, color, power) {

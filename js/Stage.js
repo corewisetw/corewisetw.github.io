@@ -1,6 +1,6 @@
 /* ============================================================
    Stage — 把一幀畫出來:靜止場景、兩場景間的轉場、開場
-   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕匯集成像。
+   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕螢火匯集成像。
    轉場跟著捲軸:滑動時銀河線由上往下流進彗星;成像是轉進來之後自己播(FORM_MS),播放中 busy 為 true。
    往回捲的轉場和往下一樣。
    用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer, calm, formMs }).render(i, m, t, to)
@@ -8,6 +8,9 @@
 window.CW = window.CW || {};
 
 CW.Stage = class Stage {
+  /** 換一幕時星空往下移多少(畫面高的倍數)。太大、跳好幾幕時會暈 */
+  static TRAVEL = .45;
+
   constructor({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer, calm, formMs }) {
     this.calm = calm;
     this.formSec = formMs / 1000;
@@ -30,7 +33,7 @@ CW.Stage = class Stage {
   render(i, m, t, to) {
     const { seg, smooth, lerp, mix, TAU } = CW.math;
     const p = this.p, view = this.layout.view, { W, H } = view;
-    const step = H * 1.5;
+    const step = H * CW.Stage.TRAVEL;
     p.begin();
     this.pointer.tick(t);
     this.busy = false;
@@ -43,7 +46,7 @@ CW.Stage = class Stage {
     const cam = a * step + (b - a) * step * smooth(move);
     const tint = smooth(seg(u, .48, .82)), gone = smooth(seg(u, .6, .9));
     const [sx, sy] = this._singularity();
-    const x = sx + Math.sin(seg(u, .3, .7) * TAU) * W * .05 * (a % 2 ? -1 : 1);
+    const x = sx + Math.sin(seg(u, .3, .7) * TAU) * W * .02 * (a % 2 ? -1 : 1);
     const bg = mix(this.scenes[a].bg, this.scenes[b].bg, tint);
     if (u < .55 && this.form && this.form.k === b) this.form = null; // 退回去再進來就重播
     /* 成像中途往回滑:點跟著散回去,圖形不要突然消失 */
@@ -58,11 +61,11 @@ CW.Stage = class Stage {
     if (f > 0) this._content(b, f, t, true);
     this.pointer.under(view);
     this.sky.stars(view, cam, this.c.fg, t);
-    this.sky.rush(view, cam, this.c.fg, Math.sin(lerp(0, Math.PI, move)));
+    this.sky.rush(view, cam, this.c.fg, .4 * Math.sin(lerp(0, Math.PI, move)));
     /* 銀河線:尾端先接在彗頭上,到下一幕時移到圖形那裡 */
     const land = smooth(seg(u, .6, .9)), [ax, ay] = this._mouth(b);
     this.sky.river(view, [lerp(x, ax, land), lerp(sy, ay, land)], smooth(seg(u, .04, .2)) * this._flowing(f),
-      (u + f) * 1.5, this.scenes[b].accent, t, 1 - land);
+      (u + f) * .9, this.scenes[b].accent, t, 1 - land);
     this.comet.draw(view, x, sy, app, this.scenes[b].accent, t, app * (1 - gone), app * (1 - gone));
     if (f > 0 && f < 1) this.sky.gather(view, view.A[b], f, this.scenes[b].accent, t);
     this.pointer.over();
@@ -75,10 +78,10 @@ CW.Stage = class Stage {
     this.at = k;
     this.cut = undefined;
     p.fill(this.scenes[k].bg);
-    this.sky.stars(view, k * view.H * 1.5, this.c.fg, t);
+    this.sky.stars(view, k * view.H * CW.Stage.TRAVEL, this.c.fg, t);
     this.pointer.under(view);
     if (f < 1) {
-      this.sky.river(view, this._mouth(k), this._flowing(f), (1 + f) * 1.5, this.scenes[k].accent, t);
+      this.sky.river(view, this._mouth(k), this._flowing(f), (1 + f) * .9, this.scenes[k].accent, t);
       this._content(k, f, t, true);
       this.sky.gather(view, view.A[k], f, this.scenes[k].accent, t);
     } else {

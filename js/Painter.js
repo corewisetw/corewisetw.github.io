@@ -18,14 +18,12 @@ CW.math = (() => {
     /** m 落在 a→b 之間的進度(0~1) */
     seg: (m, a, b) => clamp((m - a) / (b - a)),
     hash: n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); },
-    /** 匯集成像:圖形裡的一顆點從四周散開處,帶一點旋轉聚攏到定位。
+    /** 螢火匯集:圖形裡的一顆點從四周晃著飄回定位,一顆一顆到齊。
         x、y、回傳值以圖形半徑為單位;e 是成像進度,h 是這顆點的亂數。回傳 [x, y, 到位比例] */
     gather(x, y, e, t, h) {
-      const u = clamp((e - h * .35) / .65), q = u * u * (3 - 2 * u), left = 1 - q;
-      const a = h * 47.13 + t * .5, r = 1 + ((h * 7.31) % 1) * 1.4;
-      const dx = x + Math.cos(a) * r - x * .3, dy = y + Math.sin(a) * r * .75 - y * .3; // 散開時的位置
-      const c = Math.cos(left * 1.3), s = Math.sin(left * 1.3), px = dx + (x - dx) * q, py = dy + (y - dy) * q;
-      return left > 0 ? [px * c - py * s, px * s + py * c, q] : [x, y, 1];
+      const u = clamp((e - h * .55) / .45), q = u * u * (3 - 2 * u), left = 1 - q;
+      const a = h * 47.13, r = 1.1 + ((h * 7.31) % 1) * 1.5, dx = Math.cos(a) * r, dy = Math.sin(a) * r * .8; // 散開時的位置
+      return [dx + (x - dx) * q + Math.sin(t * 3 + h * 40) * .3 * left, dy + (y - dy) * q + Math.cos(t * 2.3 + h * 70) * .3 * left, q];
     },
     /** 固定種子亂數:每次載入星星位置都一樣 */
     rng: seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647,
