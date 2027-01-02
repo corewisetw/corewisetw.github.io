@@ -62,10 +62,9 @@ CW.Stage = class Stage {
     this.pointer.under(view);
     this.sky.stars(view, cam, this.c.fg, t);
     this.sky.rush(view, cam, this.c.fg, .4 * Math.sin(lerp(0, Math.PI, move)));
-    /* 銀河線:尾端先接在彗頭上,到下一幕時移到圖形那裡 */
-    const land = smooth(seg(u, .6, .9)), [ax, ay] = this._mouth(b);
-    this.sky.river(view, [lerp(x, ax, land), lerp(sy, ay, land)], smooth(seg(u, .04, .2)) * this._flowing(f),
-      (u + f) * .9, this.scenes[b].accent, t, 1 - land);
+    /* 銀河線只在滑動中出現:八成濃淡起跳,滑越多越濃;轉進下一幕(開始成像)前收掉 */
+    const river = smooth(seg(u, .01, .08)) * (.8 + .2 * seg(u, .08, .55)) * (1 - smooth(seg(u, .6, .72)));
+    this.sky.river(view, [x, sy], river, u * .9, this.scenes[b].accent, t);
     this.comet.draw(view, x, sy, app, this.scenes[b].accent, t, app * (1 - gone), app * (1 - gone));
     if (f > 0 && f < 1) this.sky.gather(view, view.A[b], f, this.scenes[b].accent, t);
     this.pointer.over();
@@ -81,7 +80,6 @@ CW.Stage = class Stage {
     this.sky.stars(view, k * view.H * CW.Stage.TRAVEL, this.c.fg, t);
     this.pointer.under(view);
     if (f < 1) {
-      this.sky.river(view, this._mouth(k), this._flowing(f), (1 + f) * .9, this.scenes[k].accent, t);
       this._content(k, f, t, true);
       this.sky.gather(view, view.A[k], f, this.scenes[k].accent, t);
     } else {
@@ -89,18 +87,6 @@ CW.Stage = class Stage {
     }
     this.pointer.over();
     this.busy = f < 1;
-  }
-
-  /** 銀河線流進第 k 幕圖形的位置 */
-  _mouth(k) {
-    const { A, R } = this.layout.view;
-    return [A[k][0], A[k][1] + R * .5];
-  }
-
-  /** 點開始匯集,銀河線就淡出 */
-  _flowing(f) {
-    const { seg, smooth } = CW.math;
-    return 1 - smooth(seg(f, .05, .45));
   }
 
   /** 往哪邊走:回傳 [離開的場景, 前往的場景, 進度 0→1]。往回捲時對調,兩個方向看到的轉場一樣 */

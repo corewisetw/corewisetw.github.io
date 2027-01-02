@@ -35,12 +35,11 @@ CW.Sky = class Sky {
     for (const [x, y, r, a] of bright) p.glint(x, y, r, color, a);
   }
 
-  /** 銀河線:沿著 S 形河道由上往下流到 (ex, ey)。k 是濃淡、flow 是流動量(跟著捲軸);
-      pinch 越接近 1,尾端收得越窄(流進彗頭) */
-  river({ R }, [ex, ey], k, flow, color, t, pinch = 0) {
+  /** 銀河線:沿著 S 形河道由上往下流進彗頭 (ex, ey),尾端收窄。k 是濃淡、flow 是流動量(跟著捲軸) */
+  river({ R }, [ex, ey], k, flow, color, t) {
     if (k <= 0) return;
     const p = this.p, top = -20, span = ey - top;
-    const narrow = y => 1 - pinch * Math.exp(-(((y - ey) / (R * 1.4)) ** 2));
+    const narrow = y => 1 - Math.exp(-(((y - ey) / (R * 1.4)) ** 2));
     const path = y => ex + Math.sin((y - ey) / R * 1.3 - t * .4) * R * .38 * narrow(y);
     p.glow(() => {
       for (let n = 0; n < 11; n++) { const y = top + span * (n + .5) / 11; p.halo(path(y), y, R * .6, color, .17 * k); }
