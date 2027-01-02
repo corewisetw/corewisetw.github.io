@@ -27,12 +27,11 @@ CW.SceneArt = class SceneArt {
     return { half: half * view.R, up: up * view.R, down: down * view.R };
   }
 
-  /** sweep 為 true 時用流面掃過成像(轉場進來的那一幕),否則從中心旋轉展開 */
-  draw(name, e, t, view, sweep = false) {
+  /** gather 為 true 時用匯集成像(轉場進來的那一幕),否則從中心旋轉展開 */
+  draw(name, e, t, view, gather = false) {
     if (e <= 0) return;
-    this.sweep = this.words.sweep = sweep;
+    this.gather = this.words.gather = gather;
     this.t = t;
-    this.R = view.R;
     if (name === 'words') this.words.draw(e, t, view);
     else this._parts[name].call(this, e, t, view.R);
   }
@@ -148,10 +147,10 @@ CW.SceneArt = class SceneArt {
     this._dots(l, e, t, R);
   }
 
-  /** 一個元素離開 / 回到定位:跟著流面落下,或從中心邊轉邊走。回傳 [x, y, 大小比例] */
+  /** 一個元素離開 / 回到定位:從四周匯集,或從中心邊轉邊走。回傳 [x, y, 大小比例] */
   _from(x, y, e, z, i) {
-    if (this.sweep) {
-      const [X, Y, q] = CW.math.sweep(x, y, e, this.t, CW.math.hash(i + 1));
+    if (this.gather) {
+      const [X, Y, q] = CW.math.gather(x, y, e, this.t, CW.math.hash(i + 1));
       return [X, Y, (.6 + .4 * q) * CW.math.clamp(e / .1)];
     }
     const q = CW.math.smooth(CW.math.clamp(e * 1.6 - z * .6)), a = (1 - q) * 2.6, c = Math.cos(a), s = Math.sin(a);
@@ -176,17 +175,13 @@ CW.SceneArt = class SceneArt {
   }
 
   _grow(e, draw) {
-    /* 流面掃過時外框跟著波面由上往下顯出,其他時候邊轉邊放大 */
-    const q = CW.math.smooth(CW.math.clamp(e * 1.4 - .3));
-    if (!this.sweep && q <= 0) return;
+    /* 匯集成像時外框等點快到齊才淡入,其他時候邊轉邊放大 */
+    const q = CW.math.smooth(CW.math.clamp(this.gather ? (e - .55) / .45 : e * 1.4 - .3));
+    if (q <= 0) return;
     const g = this.p.g;
     g.save();
-    g.globalAlpha = 1; // 前一顆星 / 光暈留下的透明度會讓外框忽淡忽亮
-    if (this.sweep) {
-      g.beginPath();
-      g.rect(-this.R * 3, -this.R * 3, this.R * 6, this.R * (CW.math.front(e) + 3));
-      g.clip();
-    } else {
+    g.globalAlpha = this.gather ? q : 1; // 前一顆星 / 光暈留下的透明度會讓外框忽淡忽亮
+    if (!this.gather) {
       g.rotate((1 - q) * -1.4);
       g.scale(q, q);
     }

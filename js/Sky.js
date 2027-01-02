@@ -13,7 +13,7 @@ CW.Sky = class Sky {
     this.dust = make(190);
     const own = CW.math.rng(31);
     this.flow = Array.from({ length: 520 }, () => [own(), own(), own()]);
-    this.sheet = Array.from({ length: 220 }, () => [own(), own(), own()]);
+    this.motes = Array.from({ length: 300 }, () => [own(), own(), own()]);
   }
 
   _y(s, cam, H) {
@@ -54,25 +54,19 @@ CW.Sky = class Sky {
     }
   }
 
-  /** 流面:一片由上往下掃的波動點面,掃過的地方圖形就成形 */
-  surface({ R }, [ax, ay], e, color, t) {
-    const { clamp, smooth, front, wave } = CW.math;
-    const k = smooth(clamp(e / .08)) * (1 - smooth(clamp((e - .78) / .22)));
+  /** 匯集:圖形周圍的碎點一起往中心收,靠近就淡掉,讓「聚攏」看得清楚 */
+  gather({ R }, [ax, ay], e, color, t) {
+    const { clamp, smooth, TAU } = CW.math;
+    const k = smooth(clamp(e / .1)) * (1 - smooth(clamp((e - .75) / .25)));
     if (k <= 0) return;
-    const p = this.p, yf = front(e);
-    p.glow(() => {
-      for (let n = 0; n < 7; n++) { const x = n / 3 - 1; p.halo(ax + x * R * 1.4, ay + (yf + wave(x * 1.4, t)) * R, R * .55, color, .2 * k); }
-    });
-    for (let row = 0; row < 4; row++) {
-      for (let i = 0; i < 48; i++) {
-        const s = i / 47 * 2 - 1, x = s * 1.65, edge = 1 - s * s * .85;
-        p.dot(ax + x * R, ay + (yf + wave(x, t) - row * .09) * R, (2.2 - row * .38) * (.5 + .5 * edge),
-          row ? color : '#efe9db', k * edge * (.95 - row * .22));
-      }
-    }
-    for (const s of this.sheet) { // 波面帶起來的碎點
-      const x = (s[0] * 2 - 1) * 1.7, lift = (s[1] + t * (.4 + s[2])) % 1;
-      p.dot(ax + x * R, ay + (yf + wave(x, t) - lift * .55) * R, .6 + 1.4 * s[2] * s[2], color, k * (1 - lift) * .7);
+    const p = this.p;
+    p.glow(() => p.halo(ax, ay, R * (2 - 1.1 * e), color, .22 * k));
+    for (const s of this.motes) {
+      const q = smooth(clamp((e - s[1] * .45) / .55));
+      const far = 1.3 + s[2] * 1.5, near = .15 + ((s[2] * 13.7) % 1) * .85, r = (far + (near - far) * q) * R;
+      const a = s[0] * TAU + (1 - q) * 1.7 + t * .25;
+      p.dot(ax + Math.cos(a) * r, ay + Math.sin(a) * r * .8, .6 + 1.7 * s[2] * s[2], s[2] > .5 ? color : '#efe9db',
+        k * (.35 + .6 * s[2]) * (1 - q * q));
     }
   }
 

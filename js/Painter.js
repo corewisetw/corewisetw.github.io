@@ -10,12 +10,7 @@ window.CW = window.CW || {};
 CW.math = (() => {
   const TAU = Math.PI * 2;
   const clamp = v => Math.max(0, Math.min(1, v));
-  /* 流面:成像時由上往下掃的那道波面。高度與起伏都以圖形半徑為單位,e 是成像進度 */
-  const front = e => -1.8 + e * 3.9;
-  const wave = (x, t) => Math.sin(x * 3.2 + t * 4) * .13 + Math.sin(x * 7 - t * 3) * .05;
   return Object.freeze({
-    front,
-    wave,
     TAU,
     clamp,
     smooth: t => t * t * (3 - 2 * t),
@@ -23,13 +18,14 @@ CW.math = (() => {
     /** m 落在 a→b 之間的進度(0~1) */
     seg: (m, a, b) => clamp((m - a) / (b - a)),
     hash: n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); },
-    /** 流面掃過:圖形裡的一顆點先騎在波面上,波面掃到它的高度就落到定位。
+    /** 匯集成像:圖形裡的一顆點從四周散開處,帶一點旋轉聚攏到定位。
         x、y、回傳值以圖形半徑為單位;e 是成像進度,h 是這顆點的亂數。回傳 [x, y, 到位比例] */
-    sweep(x, y, e, t, h) {
-      const u = clamp((front(e) - y - h * .12) / .5), q = u * u * (3 - 2 * u);
-      const wx = x * 1.15 + ((h * 7.31) % 1 - .5) * .5;
-      const wy = front(e) + wave(wx, t) + ((h * 3.7) % 1 - .5) * .18;
-      return [wx + (x - wx) * q, wy + (y - wy) * q, q];
+    gather(x, y, e, t, h) {
+      const u = clamp((e - h * .35) / .65), q = u * u * (3 - 2 * u), left = 1 - q;
+      const a = h * 47.13 + t * .5, r = 1 + ((h * 7.31) % 1) * 1.4;
+      const dx = x + Math.cos(a) * r - x * .3, dy = y + Math.sin(a) * r * .75 - y * .3; // 散開時的位置
+      const c = Math.cos(left * 1.3), s = Math.sin(left * 1.3), px = dx + (x - dx) * q, py = dy + (y - dy) * q;
+      return left > 0 ? [px * c - py * s, px * s + py * c, q] : [x, y, 1];
     },
     /** 固定種子亂數:每次載入星星位置都一樣 */
     rng: seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647,

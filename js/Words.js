@@ -74,8 +74,8 @@ CW.Words = class Words {
 
     const pts = [];
     const put = (col, x, y, rr, z) => {
-      if (this.sweep) {
-        const [X, Y, q] = CW.math.sweep(x / R, y / R, e, t, z);
+      if (this.gather) {
+        const [X, Y, q] = CW.math.gather(x / R, y / R, e, t, z);
         pts.push([X * R, Y * R, rr * (.6 + .4 * q) * clamp(e / .1), col]);
         return;
       }
@@ -131,7 +131,7 @@ CW.Words = class Words {
       p.dot(x, y, v * (1 + .5 * f), this.c.white);
     }
 
-    if (a >= 1 && !(this.sweep && e < 1)) {
+    if (a >= 1 && !(this.gather && e < 1)) {
       for (let n = 0; n < 10; n++) {
         const u = t / 1.5 + n / 10, k = Math.floor(u), d = list[Math.floor(hash(n * 31 + k * 7 + 1) * list.length)];
         if (!d) continue;

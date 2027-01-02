@@ -1,6 +1,6 @@
 /* ============================================================
    Stage — 把一幀畫出來:靜止場景、兩場景間的轉場、開場
-   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕流面掃過成像。
+   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕匯集成像。
    轉場跟著捲軸:滑動時銀河線由上往下流進彗星;成像是轉進來之後自己播(FORM_MS),播放中 busy 為 true。
    往回捲的轉場和往下一樣。
    用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer, calm, formMs }).render(i, m, t, to)
@@ -46,7 +46,7 @@ CW.Stage = class Stage {
     const x = sx + Math.sin(seg(u, .3, .7) * TAU) * W * .05 * (a % 2 ? -1 : 1);
     const bg = mix(this.scenes[a].bg, this.scenes[b].bg, tint);
     if (u < .55 && this.form && this.form.k === b) this.form = null; // 退回去再進來就重播
-    /* 成像中途往回滑:流面跟著退回去,圖形不要突然消失 */
+    /* 成像中途往回滑:點跟著散回去,圖形不要突然消失 */
     const f = u >= .72 || (this.form && this.form.k === b) ? this._formed(b, t) * smooth(seg(u, .55, .72)) : 0;
 
     p.fill(bg);
@@ -64,7 +64,7 @@ CW.Stage = class Stage {
     this.sky.river(view, [lerp(x, ax, land), lerp(sy, ay, land)], smooth(seg(u, .04, .2)) * this._flowing(f),
       (u + f) * 1.5, this.scenes[b].accent, t, 1 - land);
     this.comet.draw(view, x, sy, app, this.scenes[b].accent, t, app * (1 - gone), app * (1 - gone));
-    if (f > 0 && f < 1) this.sky.surface(view, view.A[b], f, this.scenes[b].accent, t);
+    if (f > 0 && f < 1) this.sky.gather(view, view.A[b], f, this.scenes[b].accent, t);
     this.pointer.over();
     this.busy = f > 0 && f < 1;
   }
@@ -80,7 +80,7 @@ CW.Stage = class Stage {
     if (f < 1) {
       this.sky.river(view, this._mouth(k), this._flowing(f), (1 + f) * 1.5, this.scenes[k].accent, t);
       this._content(k, f, t, true);
-      this.sky.surface(view, view.A[k], f, this.scenes[k].accent, t);
+      this.sky.gather(view, view.A[k], f, this.scenes[k].accent, t);
     } else {
       this._content(k, 1, t);
     }
@@ -94,7 +94,7 @@ CW.Stage = class Stage {
     return [A[k][0], A[k][1] + R * .5];
   }
 
-  /** 流面開始掃,銀河線就淡出 */
+  /** 點開始匯集,銀河線就淡出 */
   _flowing(f) {
     const { seg, smooth } = CW.math;
     return 1 - smooth(seg(f, .05, .45));
@@ -157,19 +157,19 @@ CW.Stage = class Stage {
     return v && z > 0 ? { from: (v.from - y) / z, to: (v.to - y) / z, min: v.min } : null;
   }
 
-  /** sweep:流面掃過成像,圖形直接在定位上組起來;否則在彗星那一點與定位之間收放 */
-  _content(k, e, t, sweep = false, grip = sweep ? 1 : e) {
+  /** gather:匯集成像,圖形直接在定位上組起來;否則在彗星那一點與定位之間收放 */
+  _content(k, e, t, gather = false, grip = gather ? 1 : e) {
     const { smooth, clamp, lerp } = CW.math;
     const view = this.layout.view, g = this.p.g;
     const q = smooth(clamp(grip)), [sx, sy] = this._singularity(); // grip:離彗星那一點多遠(1 = 在定位上)
     const x = lerp(sx, view.A[k][0], q), y = lerp(sy, view.A[k][1], q);
-    const z = sweep ? view.AS[k] * q : lerp(1, view.AS[k], q);
+    const z = gather ? view.AS[k] * q : lerp(1, view.AS[k], q);
     g.save();
     g.translate(x, y);
     g.scale(z, z);
     this.p.lamp = this.pointer.lamp(view, x, y, z, view.A[k]);
     this.p.veil = this._veil(k, y, z);
-    this.art.draw(this.scenes[k].art, e, t, view, sweep);
+    this.art.draw(this.scenes[k].art, e, t, view, gather);
     this.p.lamp = this.p.veil = null;
     g.restore();
   }
