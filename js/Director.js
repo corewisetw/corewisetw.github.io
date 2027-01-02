@@ -70,11 +70,18 @@ CW.Director = class Director {
   /** 跳到第 k 個場景 */
   jump(k) {
     if (this.calm) { this._park(k); return; }
-    const here = this.warp ? this.warp.to : Math.round(this.shown);
-    if (this.warp && this.warp.to === k) return;
-    if (!this.warp && here === k) { scrollTo({ top: k * this.layout.sceneHeight, behavior: 'smooth' }); return; }
+    const w = this.warp;
+    if (w) { // 轉場中又點別幕:前半段直接改目的地,後半段等這段轉完再接,畫面不跳
+      if (k === w.to) w.next = null;
+      else if (w.m < .5 && k !== w.from) { w.to = k; w.next = null; }
+      else w.next = k;
+      this._park(k);
+      return;
+    }
+    const here = Math.round(this.shown);
+    if (here === k) { scrollTo({ top: k * this.layout.sceneHeight, behavior: 'smooth' }); return; }
     this.shown = here;
-    this.warp = here === k ? null : { from: here, to: k, t0: null };
+    this.warp = { from: here, to: k, t0: null, m: 0, next: null };
     this._park(k);
   }
 
@@ -127,15 +134,16 @@ CW.Director = class Director {
   _playWarp(now, t) {
     const w = this.warp;
     if (w.t0 === null) w.t0 = now;
-    const m = CW.math.clamp((now - w.t0) / this.cfg.WARP_MS);
+    const m = w.m = CW.math.clamp((now - w.t0) / this.cfg.WARP_MS);
     if (m < 1) {
       this.stage.render(w.from, m, t, w.to);
       this.ui.update(w.from, m, w.to);
     } else {
       this.shown = w.to;
       this.warp = null;
-      this._park(this.shown);
+      if (w.next === null) this._park(this.shown);
       this.paint(t);
+      if (w.next !== null) this.jump(w.next);
     }
   }
 
@@ -143,7 +151,7 @@ CW.Director = class Director {
     const target = this._target(), gap = target - this.shown;
     const moving = Math.abs(gap) > .001;
     this.shown = moving ? this.shown + gap * Math.min(1, dt / 150) : target;
-    if (!moving && !this.stage.pointer.busy && now - this._painted < 1000 / this.cfg.IDLE_FPS - 4) return;
+    if (!moving && !this.stage.pointer.busy && !this.stage.busy && now - this._painted < 1000 / this.cfg.IDLE_FPS - 4) return;
     this._painted = now;
     this.paint(t);
   }
