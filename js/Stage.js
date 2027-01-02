@@ -19,6 +19,8 @@ CW.Stage = class Stage {
     this.at = 0;        // 目前成像完、停留著的場景;首頁由開場展開
     this.form = null;   // 正在成像的 { k, t0 }
     this.cut = undefined;
+    this.glide = 0;     // 銀河線的顯示程度:畫面在滑動時 1,停住就淡到 0
+    this._seen = null;  // 上一幀的捲動位置,判斷有沒有在動
     this.pointer = pointer;
     this.p = painter;
     this.sky = sky;
@@ -63,7 +65,7 @@ CW.Stage = class Stage {
     this.sky.stars(view, cam, this.c.fg, t);
     this.sky.rush(view, cam, this.c.fg, .4 * Math.sin(lerp(0, Math.PI, move)));
     /* 銀河線只在滑動中出現:八成濃淡起跳,滑越多越濃;轉進下一幕(開始成像)前收掉 */
-    const river = smooth(seg(u, .01, .08)) * (.8 + .2 * seg(u, .08, .55)) * (1 - smooth(seg(u, .6, .72)));
+    const river = this._sliding(a + (b - a) * u, t) * smooth(seg(u, .01, .08)) * (.8 + .2 * seg(u, .08, .55)) * (1 - smooth(seg(u, .6, .72)));
     this.sky.river(view, [x, sy], river, u * .9, this.scenes[b].accent, t);
     this.comet.draw(view, x, sy, app, this.scenes[b].accent, t, app * (1 - gone), app * (1 - gone));
     if (f > 0 && f < 1) this.sky.gather(view, view.A[b], f, this.scenes[b].accent, t);
@@ -76,6 +78,8 @@ CW.Stage = class Stage {
     const p = this.p, view = this.layout.view, f = this._formed(k, t);
     this.at = k;
     this.cut = undefined;
+    this.glide = 0;
+    this._seen = { pos: k, t, moved: -1 };
     p.fill(this.scenes[k].bg);
     this.sky.stars(view, k * view.H * CW.Stage.TRAVEL, this.c.fg, t);
     this.pointer.under(view);
@@ -87,6 +91,15 @@ CW.Stage = class Stage {
     }
     this.pointer.over();
     this.busy = f < 1;
+  }
+
+  /** 畫面有沒有在滑動:回傳 0~1,開始動很快淡入,停住約半秒淡出 */
+  _sliding(pos, t) {
+    const last = this._seen || { pos, t, moved: -1 }, dt = Math.max(0, Math.min(.1, t - last.t));
+    const moved = Math.abs(pos - last.pos) > .002 ? t : last.moved;
+    this._seen = { pos, t, moved };
+    this.glide += ((t - moved < .18 ? 1 : 0) - this.glide) * Math.min(1, dt * 9);
+    return this.glide;
   }
 
   /** 往哪邊走:回傳 [離開的場景, 前往的場景, 進度 0→1]。往回捲時對調,兩個方向看到的轉場一樣 */
