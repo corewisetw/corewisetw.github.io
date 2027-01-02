@@ -153,7 +153,7 @@ async (page) => {
   await page.goto(url(), { waitUntil: 'load' });
   await ready();
   await page.evaluate(() => document.fonts.ready);
-  for (const [w, h] of [[320, 568], [360, 640], [360, 730], [390, 844], [768, 1024], [1280, 800], [1440, 900]]) {
+  for (const [w, h] of [[320, 568], [360, 640], [360, 730], [390, 844], [432, 843], [768, 1024], [1280, 800], [1440, 900]]) {
     await page.setViewportSize({ width: w, height: h });
     await page.waitForTimeout(300);
     const bad = [];
@@ -179,7 +179,22 @@ async (page) => {
         const dots = document.getElementById('dots').getBoundingClientRect().top;
         const out = [], need = (name, value, min) => { if (value < min - .5) out.push(`${name} ${Math.round(value)}<${min}`); };
         if ([...document.querySelectorAll('header.top nav a, .logo')].some(a => a.getClientRects().length && a.getBoundingClientRect().height > 44)) out.push('導覽列折行');
-        if (matchMedia(CW.Layout.STACKED).matches) {
+        if (matchMedia(CW.Layout.STACKED).matches && sc.dataset.backdrop !== undefined) {
+          // 背景圖:要夠大、碰到大標,但文字區裡不能有亮點
+          const title = sc.querySelector('h1').getBoundingClientRect(), tiny = Math.min(...[...sc.querySelectorAll('p')].map(n => parseFloat(getComputedStyle(n).fontSize)));
+          need('內文字級', tiny, 10.5);
+          need('導覽→圖', art.top - head, 4);
+          need('圖寬', art.right - art.left, Math.min(innerWidth * .7, (title.bottom - head) * .75));
+          need('圖伸到大標', art.bottom, title.top);
+          let lit = 0, all = 0;
+          for (let y = Math.round((top + 8) * q); y < Math.round(bottom * q) && y < cv.height; y++) for (let x = 0; x < cv.width; x++, all++) {
+            const i = (y * cv.width + x) * 4;
+            if (Math.abs(px[i] - px[0]) + Math.abs(px[i + 1] - px[1]) + Math.abs(px[i + 2] - px[2]) > 220) lit++;
+          }
+          if (lit / all > .003) out.push(`文字後面太亮 ${(lit / all * 100).toFixed(2)}%`);
+          need('文字→章節點', dots - bottom, 20);
+          kids.slice(1).forEach((k, i) => need('行距', k.top - kids[i].bottom, 8));
+        } else if (matchMedia(CW.Layout.STACKED).matches) {
           const tiny = Math.min(...[...sc.querySelectorAll('p, li span')].map(n => parseFloat(getComputedStyle(n).fontSize)));
           need('內文字級', tiny, 10.5);
           need('導覽→圖', art.top - head, 20);

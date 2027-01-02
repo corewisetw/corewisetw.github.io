@@ -63,7 +63,7 @@ app.js
 | 換產品 / 連結 | `index.html` 的 `#products`、`#dashun` |
 | 開場、轉場時間 | `js/config.js` → `INTRO` / `WARP_MS` |
 | 改聯絡信箱 | `index.html` 內所有 `mailto:` 與顯示文字(smoke J1 會驗) |
-| 新增作品場景 | index.html 加 `.scene`(`.l`/`.r`、`data-art`、`data-bg`、`data-accent`);同步 `config.SCENE_NAMES`、翻譯表、smoke 的 `IDS`;要新圖形才改 `SceneArt`(含 `BOX` 邊界) |
+| 新增作品場景 | index.html 加 `.scene`(`.l`/`.r`、`data-art`、`data-bg`、`data-accent`;要圖放大當背景加 `data-backdrop`);同步 `config.SCENE_NAMES`、翻譯表、smoke 的 `IDS`;要新圖形才改 `SceneArt`(含 `BOX` 邊界) |
 | 改英文版文字 | `scripts/i18n/en.mjs`(HTML)、`js/config.js` 的 `CW.TEXT.en`(JS);`en/index.html` 是自動產生的 |
 
 ## 5. 部署與網域

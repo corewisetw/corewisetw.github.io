@@ -8,6 +8,7 @@
    間距規範(docs/DESIGN.md §5,smoke S 項會量):
      直向堆疊(手機、直式平板):導覽→圖、文字→章節點 ≥ 32(矮螢幕 22)且相等;圖→文字 32~88。
      左右並排(電腦):圖離視窗邊、離文字欄至少一個 --margin;圖與文字同一條水平中線。
+     data-backdrop(首幕,直向堆疊):圖放大到外圈碰到大標底部,靠近文字處淡出(veil)。
    ============================================================ */
 window.CW = window.CW || {};
 
@@ -36,7 +37,7 @@ CW.Layout = class Layout {
     const small = matchMedia(CW.Layout.STACKED).matches, N = this.scenes.length;
     const R = small ? Math.min(W * .33, H * (H <= 700 ? .13 : .165)) : Math.min(W * .17, H * .29);
     /* 中心與縮放在 _fit 決定 */
-    this.view = { W, H, small, R, A: this.scenes.map(() => [W / 2, H / 2]), AS: this.scenes.map(() => 1) };
+    this.view = { W, H, small, R, A: this.scenes.map(() => [W / 2, H / 2]), AS: this.scenes.map(() => 1), veil: this.scenes.map(() => null) };
     this._fit();
     this._placeQr();
     if (W !== this._base.w || Math.abs(H - this._base.h) > CW.Layout.HEIGHT_SLACK) {
@@ -101,7 +102,20 @@ CW.Layout = class Layout {
     const pad = Math.max(0, (room - th - artH * z - gap) / 2);
     AS[k] = z;
     A[k] = [W / 2, TOP + pad + box.up * z];
-    s.style.top = Math.round(TOP + pad + artH * z + gap) + 'px';
+    const textTop = Math.round(TOP + pad + artH * z + gap);
+    s.style.top = textTop + 'px';
+    if (s.dataset.backdrop !== undefined) this._backdrop(s, k, box, textTop);
+  }
+
+  /** 圖放大當背景:外圈到大標底部;越靠近文字越淡,不搶字。文字位置不變。 */
+  _backdrop(s, k, box, textTop) {
+    const { TOP } = CW.Layout, { W, A, AS, veil } = this.view;
+    const title = s.querySelector('h1');
+    const reach = textTop + title.offsetTop + title.offsetHeight;
+    const half = Math.min((reach - TOP - 8) / 2, W * .48);
+    AS[k] = half / box.half;
+    A[k] = [W / 2, reach - half];
+    veil[k] = { from: textTop - 90, to: textTop + 6, min: .14 };   // 小標開始就是最淡
   }
 
   /** 電腦:文字一側、圖在另一側剩下空間的正中央 */
