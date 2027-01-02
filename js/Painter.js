@@ -21,9 +21,10 @@ CW.math = (() => {
     /** 匯流成像:圖形裡的一顆點,從上方的河道流下來就定位(由上到下依序)。
         x, y、回傳值都以圖形半徑為單位;e 是成像進度,h 是這顆點的亂數。回傳 [x, y, 到位比例] */
     stream(x, y, e, t, h) {
-      const order = clamp((y + 1.3) / 2.6), u = clamp((e * 1.75 - order * .65 - h * .1) / .9), q = u * u * (3 - 2 * u);
-      const fy = y - (1 - e) * (1.6 + h * 2.2);
-      const fx = Math.sin(fy * 1.7 - t * .8) * .42 + ((h * 7.31) % 1 - .5) * (.25 + .5 * (1 - e));
+      /* 前段只看到河道往下流,之後由上到下一列列定位 */
+      const order = clamp((y + 1.3) / 2.6), u = clamp((e * 1.6 - .35 - order * .5 - h * .15) / .6), q = u * u * (3 - 2 * u);
+      const fy = y - (1 - e) * (1.4 + h * 2.4);
+      const fx = Math.sin(fy * 1.6 - t * .9) * .62 + ((h * 7.31) % 1 - .5) * .3;
       return [fx + (x - fx) * q + Math.sin(q * Math.PI) * Math.sin(y * 4 + t * 3) * .12, fy + (y - fy) * q, q];
     },
     /** 固定種子亂數:每次載入星星位置都一樣 */

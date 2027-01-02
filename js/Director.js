@@ -143,7 +143,7 @@ CW.Director = class Director {
     const target = this._target(), gap = target - this.shown;
     const moving = Math.abs(gap) > .001;
     this.shown = moving ? this.shown + gap * Math.min(1, dt / 150) : target;
-    if (!moving && !this.stage.pointer.busy && now - this._painted < 1000 / this.cfg.IDLE_FPS - 4) return;
+    if (!moving && !this.stage.pointer.busy && !this.stage.busy && now - this._painted < 1000 / this.cfg.IDLE_FPS - 4) return;
     this._painted = now;
     this.paint(t);
   }

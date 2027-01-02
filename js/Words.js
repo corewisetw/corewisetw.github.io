@@ -76,7 +76,7 @@ CW.Words = class Words {
     const put = (col, x, y, rr, z) => {
       if (this.flow) {
         const [X, Y, q] = CW.math.stream(x / R, y / R, e, t, z);
-        pts.push([X * R, Y * R, rr * (.55 + .45 * q), col]);
+        pts.push([X * R, Y * R, rr * (.6 + .4 * q) * clamp(e / .15), col]);
         return;
       }
       const q = clamp(e * 1.6 - z * .6);

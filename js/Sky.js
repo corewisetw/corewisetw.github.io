@@ -12,7 +12,7 @@ CW.Sky = class Sky {
     this.big = make(90);
     this.dust = make(190);
     const own = CW.math.rng(31);
-    this.flow = Array.from({ length: 220 }, () => [own(), own(), own()]);
+    this.flow = Array.from({ length: 520 }, () => [own(), own(), own()]);
   }
 
   _y(s, cam, H) {
@@ -34,19 +34,21 @@ CW.Sky = class Sky {
     for (const [x, y, r, a] of bright) p.glint(x, y, r, color, a);
   }
 
-  /** 匯流:沿著 S 形河道往下流進圖形的星點。e 是成像進度,成像完就淡出 */
+  /** 匯流:沿著 S 形河道往下流進圖形的星河。e 是成像進度,成像完就淡出 */
   river({ R }, [ax, ay], e, color, t) {
     const { clamp, smooth } = CW.math;
-    const k = smooth(clamp(e / .3)) * (1 - smooth(clamp((e - .6) / .4)));
+    const k = smooth(clamp(e / .12)) * (1 - smooth(clamp((e - .65) / .35)));
     if (k <= 0) return;
-    const p = this.p, top = -20, span = ay + R * .3 - top;
-    const path = y => ax + Math.sin((y - ay) / R * 1.7 - t * .8) * R * .42;
+    const p = this.p, top = -20, span = ay + R * .5 - top;
+    const path = y => ax + Math.sin((y - ay) / R * 1.6 - t * .9) * R * .62;
     p.glow(() => {
-      for (let n = 0; n < 7; n++) { const y = top + span * (n + .5) / 7; p.halo(path(y), y, R * .75, color, .07 * k); }
+      for (let n = 0; n < 11; n++) { const y = top + span * (n + .5) / 11; p.halo(path(y), y, R * .6, color, .17 * k); }
     });
     for (const s of this.flow) {
-      const f = (s[1] + e * 1.4 + t * (.03 + .06 * s[2])) % 1, y = top + span * f, side = s[0] * 2 - 1;
-      p.dot(path(y) + side * Math.abs(side) * R * .75 * (1 - f * .6), y, .5 + 1.9 * s[2] * s[2] * s[2], s[2] > .7 ? color : '#efe9db', k * (.35 + .55 * s[2]) * Math.min(1, (1 - f) * 5));
+      const f = (s[1] + e * 1.5 + t * (.05 + .1 * s[2])) % 1, y = top + span * f, side = s[0] * 2 - 1;
+      const x = path(y) + side * Math.abs(side) * R * .55, r = .8 + 2.6 * s[2] * s[2] * s[2], a = k * (.55 + .45 * s[2]) * Math.min(1, (1 - f) * 5);
+      p.dot(x, y, r, s[2] > .55 ? color : '#efe9db', a);
+      if (s[2] > .985) p.glint(x, y, r * 2.6, color, a);
     }
   }
 

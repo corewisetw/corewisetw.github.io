@@ -151,7 +151,7 @@ CW.SceneArt = class SceneArt {
   _from(x, y, e, z, i) {
     if (this.flow) {
       const [X, Y, q] = CW.math.stream(x, y, e, this.t, CW.math.hash(i + 1));
-      return [X, Y, .35 + .65 * q];
+      return [X, Y, (.6 + .4 * q) * CW.math.clamp(e / .15)];
     }
     const q = CW.math.smooth(CW.math.clamp(e * 1.6 - z * .6)), a = (1 - q) * 2.6, c = Math.cos(a), s = Math.sin(a);
     return [(x * c - y * s) * q, (x * s + y * c) * q, q];

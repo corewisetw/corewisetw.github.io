@@ -1,12 +1,20 @@
 /* ============================================================
    Stage — 把一幀畫出來:靜止場景、兩場景間的轉場、開場
    轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕匯流成像。
-   用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer }).render(i, m, t, to)
+   轉場跟著捲軸;成像是轉進來之後自己播(FORM_MS),播放中 busy 為 true。往回捲的轉場和往下一樣。
+   用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer, calm, formMs }).render(i, m, t, to)
    ============================================================ */
 window.CW = window.CW || {};
 
 CW.Stage = class Stage {
-  constructor({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer }) {
+  constructor({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer, calm, formMs }) {
+    this.calm = calm;
+    this.formSec = formMs / 1000;
+    this.busy = false;
+    this.last = 0;      // 捲動時上一次停穩的場景(決定轉場方向)
+    this.at = 0;        // 目前成像完、停留著的場景;首頁由開場展開
+    this.form = null;   // 正在成像的 { k, t0 }
+    this.cut = undefined;
     this.pointer = pointer;
     this.p = painter;
     this.sky = sky;
@@ -24,31 +32,73 @@ CW.Stage = class Stage {
     const step = H * 1.5;
     p.begin();
     this.pointer.tick(t);
-    if (m === 0) {
-      p.fill(this.scenes[i].bg);
-      this.sky.stars(view, i * step, this.c.fg, t);
-      this.pointer.under(view);
-      this._content(i, 1, t);
-      this.pointer.over();
-      return;
-    }
-    const j = to ?? i + 1;
-    const fold = 1 - seg(m, 0, .36), app = smooth(seg(m, .04, .34)), move = seg(m, .18, .82);
-    const cam = (j - i) * step * smooth(move);
-    const tint = smooth(seg(m, .48, .82)), gone = smooth(seg(m, .6, .9)), show = smooth(seg(m, .62, .96)), un = seg(m, .6, 1);
+    this.busy = false;
+    const [a, b, u] = this._direction(i, m, to);
+    if (u === 0) { this._rest(a, t); return; }
+    /* 還沒成像完就捲走:用目前的樣子收進彗星,不要突然補滿 */
+    if (this.cut === undefined) this.cut = this.form && this.form.k === a && this._formed(a, t) < 1 ? a : null;
+
+    const fold = 1 - seg(u, 0, .36), app = smooth(seg(u, .04, .34)), move = seg(u, .18, .82);
+    const cam = a * step + (b - a) * step * smooth(move);
+    const tint = smooth(seg(u, .48, .82)), gone = smooth(seg(u, .6, .9));
     const [sx, sy] = this._singularity();
-    const x = sx + Math.sin(seg(m, .3, .7) * TAU) * W * .05 * (i % 2 ? -1 : 1);
-    const bg = mix(this.scenes[i].bg, this.scenes[j].bg, tint);
+    const x = sx + Math.sin(seg(u, .3, .7) * TAU) * W * .05 * (a % 2 ? -1 : 1);
+    const bg = mix(this.scenes[a].bg, this.scenes[b].bg, tint);
+    const f = u >= .6 ? this._formed(b, t) : 0;
+    if (u < .45 && this.form && this.form.k === b) this.form = null; // 退回去再進來就重播
 
     p.fill(bg);
-    if (fold > 0) { this._content(i, fold, t); p.fill(bg, smooth(seg(m, .2, .36))); }
-    if (un > 0) { this._content(j, un, t, true); p.fill(bg, 1 - show); }
+    if (fold > 0) {
+      if (this.cut === a) this._content(a, this._formed(a, t), t, true, fold);
+      else this._content(a, fold, t);
+      p.fill(bg, smooth(seg(u, .2, .36)));
+    }
+    if (f > 0) this._content(b, f, t, true);
     this.pointer.under(view);
-    this.sky.stars(view, i * step + cam, this.c.fg, t);
-    this.sky.rush(view, i * step + cam, this.c.fg, Math.sin(lerp(0, Math.PI, move)));
-    this.sky.river(view, view.A[j], un, this.scenes[j].accent, t);
-    this.comet.draw(view, x, sy, app, this.scenes[j].accent, t, app * (1 - gone), app * (1 - gone));
+    this.sky.stars(view, cam, this.c.fg, t);
+    this.sky.rush(view, cam, this.c.fg, Math.sin(lerp(0, Math.PI, move)));
+    if (u >= .6) this.sky.river(view, view.A[b], f, this.scenes[b].accent, t);
+    this.comet.draw(view, x, sy, app, this.scenes[b].accent, t, app * (1 - gone), app * (1 - gone));
     this.pointer.over();
+    this.busy = f > 0 && f < 1;
+  }
+
+  /** 停在第 k 幕:剛轉進來的話,把成像播完 */
+  _rest(k, t) {
+    const p = this.p, view = this.layout.view, f = this._formed(k, t);
+    this.at = k;
+    this.cut = undefined;
+    p.fill(this.scenes[k].bg);
+    this.sky.stars(view, k * view.H * 1.5, this.c.fg, t);
+    this.pointer.under(view);
+    if (f < 1) {
+      this._content(k, f, t, true);
+      this.sky.river(view, view.A[k], f, this.scenes[k].accent, t);
+    } else {
+      this._content(k, 1, t);
+    }
+    this.pointer.over();
+    this.busy = f < 1;
+  }
+
+  /** 往哪邊走:回傳 [離開的場景, 前往的場景, 進度 0→1]。往回捲時對調,兩個方向看到的轉場一樣 */
+  _direction(i, m, to) {
+    if (to !== undefined) return [i, to, m]; // 點導覽跳場景,方向已知
+    const j = i + 1;
+    if (m === 0) this.last = i;
+    else if (m === 1) this.last = j;
+    else this.last = Math.max(i, Math.min(j, this.last)); // 一次捲過很多幕
+    return this.last === j ? [j, i, 1 - m] : [i, j, m];
+  }
+
+  /** 第 k 幕的成像進度 0→1;換到新的場景才重新計時 */
+  _formed(k, t) {
+    if (this.calm) return 1;
+    if (!this.form || this.form.k !== k) {
+      if (k === this.at) return 1; // 一直停在這一幕,沒離開過
+      this.form = { k, t0: t };
+    }
+    return CW.math.clamp((t - this.form.t0) / this.formSec);
   }
 
   /** 開場:點雲聚成一點,再展開成首頁 */
@@ -89,12 +139,12 @@ CW.Stage = class Stage {
   }
 
   /** flow:匯流成像,圖形直接在定位上組起來;否則在彗星那一點與定位之間收放 */
-  _content(k, e, t, flow = false) {
+  _content(k, e, t, flow = false, grip = flow ? 1 : e) {
     const { smooth, clamp, lerp } = CW.math;
     const view = this.layout.view, g = this.p.g;
-    const q = flow ? 1 : smooth(clamp(e)), [sx, sy] = this._singularity();
+    const q = smooth(clamp(grip)), [sx, sy] = this._singularity(); // grip:離彗星那一點多遠(1 = 在定位上)
     const x = lerp(sx, view.A[k][0], q), y = lerp(sy, view.A[k][1], q);
-    const z = lerp(1, view.AS[k], q);
+    const z = flow ? view.AS[k] * q : lerp(1, view.AS[k], q);
     g.save();
     g.translate(x, y);
     g.scale(z, z);

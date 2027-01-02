@@ -31,6 +31,8 @@ CW.config = Object.freeze({
   ...(CW.TEXT[document.documentElement.lang] || CW.TEXT['zh-Hant']),
   /** 開場(毫秒):聚成一點 → 停 → 展開。文字在展開途中就淡入,不等動畫跑完 */
   INTRO: { gather: 1000, hold: 300, open: 1100 },
+  /** 轉場進來後,圖形匯流成像的時間(自己播,不跟捲軸) */
+  FORM_MS: 2600,
   /** 點導覽跳場景的轉場時間 */
   WARP_MS: 2400,
   /** 效能:畫面靜止(沒在捲、沒在轉場)時的重畫上限 */
