@@ -27,11 +27,12 @@ CW.SceneArt = class SceneArt {
     return { half: half * view.R, up: up * view.R, down: down * view.R };
   }
 
-  /** flow 為 true 時用匯流成像(轉場進來的那一幕),否則從中心旋轉展開 */
-  draw(name, e, t, view, flow = false) {
+  /** sweep 為 true 時用流面掃過成像(轉場進來的那一幕),否則從中心旋轉展開 */
+  draw(name, e, t, view, sweep = false) {
     if (e <= 0) return;
-    this.flow = this.words.flow = flow;
+    this.sweep = this.words.sweep = sweep;
     this.t = t;
+    this.R = view.R;
     if (name === 'words') this.words.draw(e, t, view);
     else this._parts[name].call(this, e, t, view.R);
   }
@@ -147,11 +148,11 @@ CW.SceneArt = class SceneArt {
     this._dots(l, e, t, R);
   }
 
-  /** 一個元素離開 / 回到定位:匯流,或從中心邊轉邊走。回傳 [x, y, 大小比例] */
+  /** 一個元素離開 / 回到定位:跟著流面落下,或從中心邊轉邊走。回傳 [x, y, 大小比例] */
   _from(x, y, e, z, i) {
-    if (this.flow) {
-      const [X, Y, q] = CW.math.stream(x, y, e, this.t, CW.math.hash(i + 1));
-      return [X, Y, (.6 + .4 * q) * CW.math.clamp(e / .15)];
+    if (this.sweep) {
+      const [X, Y, q] = CW.math.sweep(x, y, e, this.t, CW.math.hash(i + 1));
+      return [X, Y, (.6 + .4 * q) * CW.math.clamp(e / .1)];
     }
     const q = CW.math.smooth(CW.math.clamp(e * 1.6 - z * .6)), a = (1 - q) * 2.6, c = Math.cos(a), s = Math.sin(a);
     return [(x * c - y * s) * q, (x * s + y * c) * q, q];
@@ -175,13 +176,17 @@ CW.SceneArt = class SceneArt {
   }
 
   _grow(e, draw) {
-    /* 匯流成像時外框原地淡入(點到位後才顯出底板),其他時候邊轉邊放大 */
-    const q = CW.math.smooth(CW.math.clamp(this.flow ? (e - .6) / .4 : e * 1.4 - .3));
-    if (q <= 0) return;
+    /* 流面掃過時外框跟著波面由上往下顯出,其他時候邊轉邊放大 */
+    const q = CW.math.smooth(CW.math.clamp(e * 1.4 - .3));
+    if (!this.sweep && q <= 0) return;
     const g = this.p.g;
     g.save();
-    g.globalAlpha = this.flow ? q : 1; // 前一顆星 / 光暈留下的透明度會讓外框忽淡忽亮
-    if (!this.flow) {
+    g.globalAlpha = 1; // 前一顆星 / 光暈留下的透明度會讓外框忽淡忽亮
+    if (this.sweep) {
+      g.beginPath();
+      g.rect(-this.R * 3, -this.R * 3, this.R * 6, this.R * (CW.math.front(e) + 3));
+      g.clip();
+    } else {
       g.rotate((1 - q) * -1.4);
       g.scale(q, q);
     }

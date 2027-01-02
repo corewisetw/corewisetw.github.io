@@ -13,6 +13,7 @@ CW.Sky = class Sky {
     this.dust = make(190);
     const own = CW.math.rng(31);
     this.flow = Array.from({ length: 520 }, () => [own(), own(), own()]);
+    this.sheet = Array.from({ length: 220 }, () => [own(), own(), own()]);
   }
 
   _y(s, cam, H) {
@@ -34,21 +35,44 @@ CW.Sky = class Sky {
     for (const [x, y, r, a] of bright) p.glint(x, y, r, color, a);
   }
 
-  /** 匯流:沿著 S 形河道往下流進圖形的星河。e 是成像進度,成像完就淡出 */
-  river({ R }, [ax, ay], e, color, t) {
-    const { clamp, smooth } = CW.math;
-    const k = smooth(clamp(e / .12)) * (1 - smooth(clamp((e - .65) / .35)));
+  /** 銀河線:沿著 S 形河道由上往下流到 (ex, ey)。k 是濃淡、flow 是流動量(跟著捲軸);
+      pinch 越接近 1,尾端收得越窄(流進彗頭) */
+  river({ R }, [ex, ey], k, flow, color, t, pinch = 0) {
     if (k <= 0) return;
-    const p = this.p, top = -20, span = ay + R * .5 - top;
-    const path = y => ax + Math.sin((y - ay) / R * 1.6 - t * .9) * R * .62;
+    const p = this.p, top = -20, span = ey - top;
+    const narrow = y => 1 - pinch * Math.exp(-(((y - ey) / (R * 1.4)) ** 2));
+    const path = y => ex + Math.sin((y - ey) / R * 1.6 - t * .9) * R * .62 * narrow(y);
     p.glow(() => {
       for (let n = 0; n < 11; n++) { const y = top + span * (n + .5) / 11; p.halo(path(y), y, R * .6, color, .17 * k); }
     });
     for (const s of this.flow) {
-      const f = (s[1] + e * 1.5 + t * (.05 + .1 * s[2])) % 1, y = top + span * f, side = s[0] * 2 - 1;
-      const x = path(y) + side * Math.abs(side) * R * .55, r = .8 + 2.6 * s[2] * s[2] * s[2], a = k * (.55 + .45 * s[2]) * Math.min(1, (1 - f) * 5);
+      const f = (s[1] + flow + t * (.05 + .1 * s[2])) % 1, y = top + span * f, side = s[0] * 2 - 1;
+      const x = path(y) + side * Math.abs(side) * R * .55 * (.2 + .8 * narrow(y));
+      const r = .8 + 2.6 * s[2] * s[2] * s[2], a = k * (.55 + .45 * s[2]) * Math.min(1, (1 - f) * 5);
       p.dot(x, y, r, s[2] > .55 ? color : '#efe9db', a);
       if (s[2] > .985) p.glint(x, y, r * 2.6, color, a);
+    }
+  }
+
+  /** 流面:一片由上往下掃的波動點面,掃過的地方圖形就成形 */
+  surface({ R }, [ax, ay], e, color, t) {
+    const { clamp, smooth, front, wave } = CW.math;
+    const k = smooth(clamp(e / .08)) * (1 - smooth(clamp((e - .78) / .22)));
+    if (k <= 0) return;
+    const p = this.p, yf = front(e);
+    p.glow(() => {
+      for (let n = 0; n < 7; n++) { const x = n / 3 - 1; p.halo(ax + x * R * 1.4, ay + (yf + wave(x * 1.4, t)) * R, R * .55, color, .2 * k); }
+    });
+    for (let row = 0; row < 4; row++) {
+      for (let i = 0; i < 48; i++) {
+        const s = i / 47 * 2 - 1, x = s * 1.65, edge = 1 - s * s * .85;
+        p.dot(ax + x * R, ay + (yf + wave(x, t) - row * .09) * R, (2.2 - row * .38) * (.5 + .5 * edge),
+          row ? color : '#efe9db', k * edge * (.95 - row * .22));
+      }
+    }
+    for (const s of this.sheet) { // 波面帶起來的碎點
+      const x = (s[0] * 2 - 1) * 1.7, lift = (s[1] + t * (.4 + s[2])) % 1;
+      p.dot(ax + x * R, ay + (yf + wave(x, t) - lift * .55) * R, .6 + 1.4 * s[2] * s[2], color, k * (1 - lift) * .7);
     }
   }
 

@@ -74,9 +74,9 @@ CW.Words = class Words {
 
     const pts = [];
     const put = (col, x, y, rr, z) => {
-      if (this.flow) {
-        const [X, Y, q] = CW.math.stream(x / R, y / R, e, t, z);
-        pts.push([X * R, Y * R, rr * (.6 + .4 * q) * clamp(e / .15), col]);
+      if (this.sweep) {
+        const [X, Y, q] = CW.math.sweep(x / R, y / R, e, t, z);
+        pts.push([X * R, Y * R, rr * (.6 + .4 * q) * clamp(e / .1), col]);
         return;
       }
       const q = clamp(e * 1.6 - z * .6);
@@ -131,7 +131,7 @@ CW.Words = class Words {
       p.dot(x, y, v * (1 + .5 * f), this.c.white);
     }
 
-    if (a >= 1 && !(this.flow && e < 1)) {
+    if (a >= 1 && !(this.sweep && e < 1)) {
       for (let n = 0; n < 10; n++) {
         const u = t / 1.5 + n / 10, k = Math.floor(u), d = list[Math.floor(hash(n * 31 + k * 7 + 1) * list.length)];
         if (!d) continue;

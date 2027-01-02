@@ -10,7 +10,12 @@ window.CW = window.CW || {};
 CW.math = (() => {
   const TAU = Math.PI * 2;
   const clamp = v => Math.max(0, Math.min(1, v));
+  /* 流面:成像時由上往下掃的那道波面。高度與起伏都以圖形半徑為單位,e 是成像進度 */
+  const front = e => -1.8 + e * 3.9;
+  const wave = (x, t) => Math.sin(x * 3.2 + t * 4) * .13 + Math.sin(x * 7 - t * 3) * .05;
   return Object.freeze({
+    front,
+    wave,
     TAU,
     clamp,
     smooth: t => t * t * (3 - 2 * t),
@@ -18,14 +23,13 @@ CW.math = (() => {
     /** m 落在 a→b 之間的進度(0~1) */
     seg: (m, a, b) => clamp((m - a) / (b - a)),
     hash: n => { const v = Math.sin(n * 127.1) * 43758.5453; return v - Math.floor(v); },
-    /** 匯流成像:圖形裡的一顆點,從上方的河道流下來就定位(由上到下依序)。
-        x, y、回傳值都以圖形半徑為單位;e 是成像進度,h 是這顆點的亂數。回傳 [x, y, 到位比例] */
-    stream(x, y, e, t, h) {
-      /* 前段只看到河道往下流,之後由上到下一列列定位 */
-      const order = clamp((y + 1.3) / 2.6), u = clamp((e * 1.6 - .35 - order * .5 - h * .15) / .6), q = u * u * (3 - 2 * u);
-      const fy = y - (1 - e) * (1.4 + h * 2.4);
-      const fx = Math.sin(fy * 1.6 - t * .9) * .62 + ((h * 7.31) % 1 - .5) * .3;
-      return [fx + (x - fx) * q + Math.sin(q * Math.PI) * Math.sin(y * 4 + t * 3) * .12, fy + (y - fy) * q, q];
+    /** 流面掃過:圖形裡的一顆點先騎在波面上,波面掃到它的高度就落到定位。
+        x、y、回傳值以圖形半徑為單位;e 是成像進度,h 是這顆點的亂數。回傳 [x, y, 到位比例] */
+    sweep(x, y, e, t, h) {
+      const u = clamp((front(e) - y - h * .12) / .5), q = u * u * (3 - 2 * u);
+      const wx = x * 1.15 + ((h * 7.31) % 1 - .5) * .5;
+      const wy = front(e) + wave(wx, t) + ((h * 3.7) % 1 - .5) * .18;
+      return [wx + (x - wx) * q, wy + (y - wy) * q, q];
     },
     /** 固定種子亂數:每次載入星星位置都一樣 */
     rng: seed => () => (seed = (seed * 16807) % 2147483647) / 2147483647,

@@ -1,7 +1,8 @@
 /* ============================================================
    Stage — 把一幀畫出來:靜止場景、兩場景間的轉場、開場
-   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕匯流成像。
-   轉場跟著捲軸;成像是轉進來之後自己播(FORM_MS),播放中 busy 為 true。往回捲的轉場和往下一樣。
+   轉場 m(0→1):目前場景收成一點 → 彗星吸入、鏡頭下移、換底色 → 下一幕流面掃過成像。
+   轉場跟著捲軸:滑動時銀河線由上往下流進彗星;成像是轉進來之後自己播(FORM_MS),播放中 busy 為 true。
+   往回捲的轉場和往下一樣。
    用法:new CW.Stage({ painter, sky, comet, art, layout, palette, rnd, scenes, pointer, calm, formMs }).render(i, m, t, to)
    ============================================================ */
 window.CW = window.CW || {};
@@ -44,8 +45,9 @@ CW.Stage = class Stage {
     const [sx, sy] = this._singularity();
     const x = sx + Math.sin(seg(u, .3, .7) * TAU) * W * .05 * (a % 2 ? -1 : 1);
     const bg = mix(this.scenes[a].bg, this.scenes[b].bg, tint);
-    const f = u >= .6 ? this._formed(b, t) : 0;
-    if (u < .45 && this.form && this.form.k === b) this.form = null; // 退回去再進來就重播
+    if (u < .55 && this.form && this.form.k === b) this.form = null; // 退回去再進來就重播
+    /* 成像中途往回滑:流面跟著退回去,圖形不要突然消失 */
+    const f = u >= .72 || (this.form && this.form.k === b) ? this._formed(b, t) * smooth(seg(u, .55, .72)) : 0;
 
     p.fill(bg);
     if (fold > 0) {
@@ -57,8 +59,12 @@ CW.Stage = class Stage {
     this.pointer.under(view);
     this.sky.stars(view, cam, this.c.fg, t);
     this.sky.rush(view, cam, this.c.fg, Math.sin(lerp(0, Math.PI, move)));
-    if (u >= .6) this.sky.river(view, view.A[b], f, this.scenes[b].accent, t);
+    /* 銀河線:尾端先接在彗頭上,到下一幕時移到圖形那裡 */
+    const land = smooth(seg(u, .6, .9)), [ax, ay] = this._mouth(b);
+    this.sky.river(view, [lerp(x, ax, land), lerp(sy, ay, land)], smooth(seg(u, .04, .2)) * this._flowing(f),
+      (u + f) * 1.5, this.scenes[b].accent, t, 1 - land);
     this.comet.draw(view, x, sy, app, this.scenes[b].accent, t, app * (1 - gone), app * (1 - gone));
+    if (f > 0 && f < 1) this.sky.surface(view, view.A[b], f, this.scenes[b].accent, t);
     this.pointer.over();
     this.busy = f > 0 && f < 1;
   }
@@ -72,13 +78,26 @@ CW.Stage = class Stage {
     this.sky.stars(view, k * view.H * 1.5, this.c.fg, t);
     this.pointer.under(view);
     if (f < 1) {
+      this.sky.river(view, this._mouth(k), this._flowing(f), (1 + f) * 1.5, this.scenes[k].accent, t);
       this._content(k, f, t, true);
-      this.sky.river(view, view.A[k], f, this.scenes[k].accent, t);
+      this.sky.surface(view, view.A[k], f, this.scenes[k].accent, t);
     } else {
       this._content(k, 1, t);
     }
     this.pointer.over();
     this.busy = f < 1;
+  }
+
+  /** 銀河線流進第 k 幕圖形的位置 */
+  _mouth(k) {
+    const { A, R } = this.layout.view;
+    return [A[k][0], A[k][1] + R * .5];
+  }
+
+  /** 流面開始掃,銀河線就淡出 */
+  _flowing(f) {
+    const { seg, smooth } = CW.math;
+    return 1 - smooth(seg(f, .05, .45));
   }
 
   /** 往哪邊走:回傳 [離開的場景, 前往的場景, 進度 0→1]。往回捲時對調,兩個方向看到的轉場一樣 */
@@ -138,19 +157,19 @@ CW.Stage = class Stage {
     return v && z > 0 ? { from: (v.from - y) / z, to: (v.to - y) / z, min: v.min } : null;
   }
 
-  /** flow:匯流成像,圖形直接在定位上組起來;否則在彗星那一點與定位之間收放 */
-  _content(k, e, t, flow = false, grip = flow ? 1 : e) {
+  /** sweep:流面掃過成像,圖形直接在定位上組起來;否則在彗星那一點與定位之間收放 */
+  _content(k, e, t, sweep = false, grip = sweep ? 1 : e) {
     const { smooth, clamp, lerp } = CW.math;
     const view = this.layout.view, g = this.p.g;
     const q = smooth(clamp(grip)), [sx, sy] = this._singularity(); // grip:離彗星那一點多遠(1 = 在定位上)
     const x = lerp(sx, view.A[k][0], q), y = lerp(sy, view.A[k][1], q);
-    const z = flow ? view.AS[k] * q : lerp(1, view.AS[k], q);
+    const z = sweep ? view.AS[k] * q : lerp(1, view.AS[k], q);
     g.save();
     g.translate(x, y);
     g.scale(z, z);
     this.p.lamp = this.pointer.lamp(view, x, y, z, view.A[k]);
     this.p.veil = this._veil(k, y, z);
-    this.art.draw(this.scenes[k].art, e, t, view, flow);
+    this.art.draw(this.scenes[k].art, e, t, view, sweep);
     this.p.lamp = this.p.veil = null;
     g.restore();
   }
